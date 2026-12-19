@@ -90,6 +90,19 @@ h3{font:800 15px "Red Hat Display";margin:16px 0 8px;color:var(--mute)}
 .note{font-size:12.5px;color:var(--mute);margin-top:14px}
 .note a{color:var(--acc)}
 #status{font-size:13px;color:var(--mute);margin-bottom:10px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px}
+.facts div{background:#141f47;border:1px solid #26325e;border-radius:10px;padding:6px 8px}
+.facts b{display:block;font:800 18px/1.15 "Red Hat Display",sans-serif;color:#eef1fb}
+.facts span{font-size:11.5px;color:#9aa6cf}
+b.alt{color:#eef1fb;font-weight:800}
+.leaflet-tooltip.altlbl{background:#0b1433;color:#eef1fb;border:1px solid #26325e;border-radius:6px;padding:1px 5px;font:700 11px "Red Hat Text",sans-serif;box-shadow:none}
+.leaflet-tooltip.altlbl::before{display:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:1200;background:#0b1433;border-top:1px solid #26325e;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5);max-height:72vh;display:flex;flex-direction:column}
+#sheet[hidden]{display:none}
+#sheet .grab{display:flex;justify-content:flex-end;padding:8px 10px 0}
+#sheet .grab button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #26325e;background:#141f47;color:#eef1fb;font-weight:700}
+#sheetBody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 16px calc(84px + env(safe-area-inset-bottom))}
+#sheetBody .pp{font-size:15px}
 .chips{grid-column:2/4;display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
 .lc{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#0b1433}
 .lc.g{background:#2fbf71}.lc.y{background:#f2c94c}.lc.r{background:#e8452c;color:#fff}.lc.o{background:#6b7392;color:#fff}
@@ -144,6 +157,7 @@ table.prof tr.hl td{background:#1b2a5e}
   </aside>
   <div id="map" aria-label="Topografische Karte der Startplätze"></div>
 </main>
+<section id="sheet" hidden aria-label="Startplatz-Details"><div class="grab"><button id="sheetClose" aria-label="Details schließen">Schließen ✕</button></div><div id="sheetBody"></div></section>
 <nav id="tabs" aria-label="Ansicht"><button id="tMap" aria-pressed="true">Karte</button><button id="tList" aria-pressed="false">Liste &amp; Wind</button></nav>
 
 <style>
@@ -217,65 +231,79 @@ dialog::backdrop{background:rgba(3,6,20,.6)}
 const HOME = {lat: 47.868, lon: 12.643};
 const BASE_SITES = [
  /* ---------- Deutschland ---------- */
- {id:'unternberg', name:'Unternberg Gipfel (Nord)', reg:'Ruhpolding · DE', lat:47.7247, lon:12.6195, alt:1420, dirs:[0,337,22], lic:'A', ok:false,
-  access:'Unternbergbahn oder ca. 1:45 h zu Fuß', land:[47.7250,12.6567,'Landeplatz Laubau'],
+ {id:'unternberg', name:'Unternberg Nord', reg:'Ruhpolding · DE', lat:47.72833, lon:12.63833, alt:1381, dirs:[337,315,0], lic:'A', ok:true, src:'DHV',
+  access:'Unternbergbahn (Sessellift) oder ca. 1:45 h zu Fuß', land:[47.7250,12.6567,'Landeplatz Laubau'],
+  info:'DHV-Datenbank: Startplatz Unternberg Nord, 1381 m NN, Startrichtung NNW, Gleitschirm 1- und 2-sitzig/Schulung, einfach, beliebt.',
   warn:'Bei Ostwind-Komponente gefährliches Lee am Nordstart (tödlicher Unfall lt. DHV-Bericht).',
   win:{from:'2026-12-26', lift:'Sessellift: Wintersaison lt. Planung ab 26.12.2026, vorher nur zu Fuß.', ski:'Skigebiet: Regeln für Starts bei laufendem Skibetrieb beim DCB Ruhpolding erfragen.'},
-  links:[['DCB Ruhpolding','https://www.dcb-ruhpolding.de'],['Unternbergbahn','http://www.unternberg.de/']]},
+  links:[['DHV-Gelände Unternberg','https://service.dhv.de/db2/details.php?qi=glp_details&item=336'],['DCB Ruhpolding','https://www.dcb-ruhpolding.de'],['Unternbergbahn','http://www.unternberg.de/']]},
+ {id:'unternberg-s', name:'Unternberg Süd', reg:'Ruhpolding · DE', lat:47.72667, lon:12.63528, alt:1369, dirs:[180,157,202], lic:'?', ok:true, src:'DHV',
+  access:'Unternbergbahn, ca. 250 m südwestlich der Bergstation (Waldschneise)', land:[47.7250,12.6567,'Landeplatz Laubau'],
+  warn:'Wegen vorgelagerter Bäume anspruchsvoll, nur für versierte Piloten (paraglidingmap).',
+  info:'DHV-Datenbank: Startplatz Süd, 1369 m NN, Startrichtung S.',
+  win:{from:'2026-12-26', lift:'Sessellift lt. Planung ab 26.12.2026.', ski:'Regeln bei Skibetrieb beim DCB erfragen.'},
+  links:[['DHV-Gelände Unternberg','https://service.dhv.de/db2/details.php?qi=glp_details&item=336']]},
  {id:'unternberg-600', name:'Unternberg Bärngschwendt 600 (Skiabfahrt)', reg:'Ruhpolding · DE', lat:47.7275, lon:12.6267, alt:1310, dirs:[45,22,67], lic:'A', ok:true,
   access:'Unternbergbahn oder zu Fuß', land:[47.7250,12.6567,'Landeplatz Laubau'],
-  info:'DHV-Zulassung: Startrichtung 45°, geeignet für A-Schein, B-Schein, Doppelsitzer, Ausbildung. Landung nur auf den Landeplätzen des DCB Ruhpolding.',
+  src:'DHV', info:'DHV-Zulassung: 1310 m NN, Startrichtung 45° (NO), geeignet für A-Schein, B-Schein, Doppelsitzer, Ausbildung. Landung nur auf den Landeplätzen des DCB Ruhpolding. Oberhalb liegt ein weiterer Startplatz in der Skischneise (Flugcenter Ruhpolding) – keine gleichzeitigen Starts.',
   win:{from:'2026-12-26', skiBan:true, lift:'Sessellift lt. Planung ab 26.12.2026.', ski:'Start liegt in der Skiabfahrt: Starts bei gleichzeitigem Skibetrieb sind verboten (DHV-Auflage) – nur außerhalb der Liftzeiten.'},
   links:[['DHV-Zulassung (PDF)','https://service.dhv.de/dbfiles/managed/gelaende/2021/06/unternberg_brngschwend_skiab.pdf'],['DCB Ruhpolding','https://www.dcb-ruhpolding.de']]},
- {id:'kampen-o', name:'Kampenwand oben (Sonnenalm)', reg:'Aschau · DE', lat:47.75328, lon:12.35277, alt:1450, dirs:[292], lic:'?', ok:true,
+ {id:'kampen-o', name:'Kampenwand oben (Sonnenalm)', reg:'Aschau · DE', lat:47.75328, lon:12.35277, alt:1450, dirs:[292,270,315], lic:'?', ok:true, src:'Kampenwandflieger',
   access:'Kampenwandbahn, Start nördlich der Bergstation',
   warn:'Steht der Windsack unten am Hirschstein auf Nord/Nordost bei Westwind oben: NICHT starten – Rotor (lt. Kampenwandflieger).',
   win:{from:'2026-12-25', lift:'Kampenwandbahn: Revision, nächster Fahrtag lt. Betreiber 25.12.2026.', ski:'Kleines Skigebiet ab 25.12.: auf Pistenbetrieb achten, Regeln bei den Kampenwandfliegern erfragen.'},
   links:[['Startplatz-Info Kampenwand','https://www.kampenwand.de']]},
- {id:'kampen-u', name:'Kampenwand unten (Hirschstein)', reg:'Aschau · DE', lat:47.75713, lon:12.35198, alt:1360, dirs:[0,315,22], lic:'?', ok:true,
+ {id:'kampen-u', name:'Kampenwand unten (Hirschstein)', reg:'Aschau · DE', lat:47.75713, lon:12.35198, alt:1360, dirs:[0,315,22], lic:'?', ok:true, src:'Kampenwandflieger',
   access:'ca. 10 min zu Fuß von der Bergstation (Skiabfahrt)',
   warn:'Nord ideal, West ok, leichter Nordost ok (lt. Kampenwandflieger).',
   win:{from:'2026-12-25', lift:'Kampenwandbahn: nächster Fahrtag lt. Betreiber 25.12.2026.', ski:'Zugang entlang der Skiabfahrt – bei Skibetrieb Vorsicht/Regeln erfragen.'},
   links:[['Startplatz-Info Kampenwand','https://www.kampenwand.de']]},
- {id:'hochries-n', name:'Hochries Nord', reg:'Samerberg · DE', lat:47.7493, lon:12.2489, alt:1520, dirs:[0,22,337], lic:'?', ok:false,
-  access:'Hochriesbahn oder zu Fuß', warn:'Sehr steiler Startplatz mit kurzer Anlauffläche.',
+ {id:'hochries-n', name:'Hochries Gipfelstation Nord', reg:'Samerberg · DE', lat:47.74843, lon:12.25044, alt:1520, dirs:[337,315,0], lic:'?', ok:true, src:'DHV',
+  access:'Hochriesbahn oder zu Fuß – einige Höhenmeter links unterhalb der Bergstation', land:[47.77514,12.22894,'Landeplatz Hochries'],
+  warn:'Die Hochries lohnt sich vor allem für geübte Piloten (DHV). Am gemeinsamen Startplatz haben startende Drachen Vorrang.',
+  info:'DHV-Datenbank: Startplatz Gipfelstation Norden, 1520 m NN, Startrichtung NNW.',
   win:{lift:'Hochriesbahn: Winterbetrieb unklar – vor der Fahrt prüfen, sonst zu Fuß.', ski:'Kein Skigebiet am Startplatz.'},
-  links:[['GSC Hochries','https://www.gsc-hochries.de'],['Webcam','https://www.foto-webcam.eu/webcam/hochries/']]},
- {id:'hochries-w', name:'Hochries West', reg:'Samerberg · DE', lat:47.7487, lon:12.2478, alt:1520, dirs:[270,247,292], lic:'?', ok:false,
-  access:'Hochriesbahn oder zu Fuß', win:{lift:'Hochriesbahn: Winterbetrieb unklar – vorher prüfen.', ski:'Kein Skigebiet am Startplatz.'},
-  links:[['GSC Hochries','https://www.gsc-hochries.de']]},
+  links:[['DHV-Gelände Hochries','https://service.dhv.de/db2/details.php?qi=glp_details&popup=1&item=613'],['GSC Hochries','https://www.gsc-hochries.de'],['Webcam','https://www.foto-webcam.eu/webcam/hochries/']]},
+ {id:'hochries-w', name:'Hochries West (Gipfel)', reg:'Samerberg · DE', lat:47.74733, lon:12.24825, alt:1560, dirs:[292,270,315], lic:'?', ok:true, src:'DHV',
+  access:'Hochriesbahn oder zu Fuß', land:[47.77514,12.22894,'Landeplatz Hochries'],
+  warn:'Für geübte Piloten (DHV).',
+  info:'DHV-Datenbank: Startplatz am Gipfel, 1560 m NN, Startrichtung WNW.',
+  win:{lift:'Hochriesbahn: Winterbetrieb unklar – vorher prüfen.', ski:'Kein Skigebiet am Startplatz.'},
+  links:[['DHV-Gelände Hochries','https://service.dhv.de/db2/details.php?qi=glp_details&popup=1&item=613']]},
  {id:'hochries-s', name:'Hochries Süd', reg:'Samerberg · DE', lat:47.7480, lon:12.2492, alt:1500, dirs:[180,157,202], lic:'?', ok:false,
   access:'Hochriesbahn oder zu Fuß', info:'Startplatz Süd wurde 2024 vom DHV begutachtet – Auflagen im Gutachten prüfen.',
   win:{lift:'Hochriesbahn: Winterbetrieb unklar – vorher prüfen.', ski:'Kein Skigebiet am Startplatz.'},
   links:[['GSC Hochries','https://www.gsc-hochries.de']]},
- {id:'predigtstuhl', name:'Predigtstuhl', reg:'Bad Reichenhall · DE', lat:47.6972, lon:12.8786, alt:1580, dirs:[0,22,45], lic:'?', ok:false,
-  access:'Predigtstuhlbahn',
-  win:{lift:'Predigtstuhlbahn: Angaben widersprüchlich (Winterfahrplan Mi–So vs. Revisionspause) – vorher anrufen: +49 8651 96850.', ski:'Kein Pistenbetrieb am Gipfel.'},
-  links:[['GSC Bad Reichenhall','https://www.gleitschirmclub-reichenhall.de']]},
- {id:'jenner', name:'Jenner', reg:'Schönau am Königssee · DE', lat:47.5785, lon:13.0150, alt:1800, dirs:[315,292,337], lic:'?', ok:false,
-  access:'Jennerbahn, Start nahe der Bergstation (ca. 100 m Fußweg)', warn:'Nationalpark: Steinadler-Schutzzonen in der Brutzeit beachten (Infotafel Talstation).',
-  info:'Landeplatz Brandnerfeld. Startrichtung recherchiert, nicht bestätigt.',
+ {id:'predigtstuhl', name:'Predigtstuhl Schlegelmulde', reg:'Bad Reichenhall · DE', lat:47.69542, lon:12.88224, alt:1610, dirs:[45,22,67], lic:'?', ok:true, src:'DHV',
+  access:'Predigtstuhlbahn, dann zu Fuß zur Schlegelmulde',
+  warn:'Anspruchsvoll: Schirm muss rückwärts aus dem Lee aufgezogen werden (DHV). Der Club empfiehlt die Startplätze nur erfahrenen Piloten.',
+  info:'DHV-Datenbank: Startplatz Schlegelmulde, 1610 m NN, Startrichtung NO. Zweiter Startplatz am Hochschlegel (GSC Albatros).',
+  win:{lift:'Predigtstuhlbahn: Angaben widersprüchlich (Winterfahrplan vs. Revisionspause) – vorher anrufen: +49 8651 96850.', ski:'Kein Pistenbetrieb.'},
+  links:[['DHV-Gelände Predigtstuhl','https://service.dhv.de/db2/details.php?qi=glp_details&item=341'],['GSC Albatros Bad Reichenhall','https://www.gleitschirmclub-reichenhall.de']]},
+ {id:'jenner', name:'Jenner Hauptstartplatz West', reg:'Schönau am Königssee · DE', lat:47.57978, lon:13.02519, alt:1671, dirs:[270,247,292], lic:'?', ok:true, src:'Geländebeschreibung DHV-Gutachter',
+  access:'Jennerbahn, Start nahe der Bergstation (ca. 100 m Fußweg)', warn:'Alpines, anspruchsvolles Fluggelände. Nationalpark: Steinadler-Schutzzonen in der Brutzeit beachten (Infotafel Talstation).',
+  info:'Hauptstartplatz für Gleitschirme Richtung West, 1671 m NN, unterhalb der Bergstation nahe dem kleinen Jenner. Weitere Startplätze rund um die Bergstation. Landeplatz Brandnerfeld.',
   win:{lift:'Jennerbahn fährt im Winter (Vorjahr ab Mitte Dezember) – Tagesbetrieb prüfen.', ski:'Kein Skibetrieb mehr seit 2024 – keine Pistenkonflikte am Start.'},
   links:[['Berchtesgadener Gleitschirmflieger','https://www.berchtesgadener-gleitschirmflieger.de'],['Jennerbahn','https://jennerbahn.de']]},
  {id:'brauneck', name:'Brauneck Süd', reg:'Lenggries · DE', lat:47.6650, lon:11.5235, alt:1530, dirs:[180,157,202], lic:'A', ok:true,
   access:'Brauneckbahn', warn:'Flugverbot bei Föhn! Bei SW–W oder SO–O starker Höhenverlust nach dem Start. Bei Ostwind Startplatz Garland, bei Nordwind Nordstart (lt. DHV-Geländetafel).',
   win:{lift:'Skisaison ca. Anfang Dez. bis Ende März, Bahn ca. 8:15–16:30.', ski:'Skigebiet: im Winter auf die Loipe im Landebereich achten (DHV); Pistenregeln am Start beim Verein erfragen.'},
   links:[['DHV Geländedaten','https://www.dhv.de/piloteninfos/gelaende-luftraum-natur/fluggelaende/gelaendedaten/']]},
- {id:'rauschberg-n', name:'Rauschberg Nord (Rampe)', reg:'Ruhpolding · DE', lat:47.73330, lon:12.68560, alt:1650, dirs:[0,337,22], lic:'?', ok:true,
+ {id:'rauschberg-n', name:'Rauschberg Nord (Rampe)', reg:'Ruhpolding · DE', lat:47.73306, lon:12.68556, alt:1650, dirs:[0,337,22], lic:'?', ok:true, src:'DHV',
   access:'Rauschbergbahn oder Hike & Fly', land:[47.75214,12.66556,'Landeplatz Fischerwirt'],
   warn:'Enge Startplätze: sichere Starttechnik nötig, für Gleitschirm-Einsteiger anspruchsvoll (DCB/paragliding365). Keine Starts im Naturschutzgebiet auf der Südseite.',
   info:'Rampe für Gleitschirm und Drachen. DHV-Startrichtung WNW–N, Höhe 1650 m.',
   corr:[{dir:0,set:[0,337,22],name:'Nord-Rampe',len:1500}],
   win:{lift:'Laut DHV-Datenbank derzeit kein Bahnbetrieb – Hike & Fly. Vor Ort prüfen.', ski:'Kein Skibetrieb. Start auf der ehemaligen Skipiste am Südhang nicht erlaubt.'},
   links:[['DHV-Gelände Rauschberg','https://service.dhv.de/db2/details.php?qi=glp_details&item=335'],['DCB Ruhpolding','http://www.dcb-ruhpolding.de/index.php?cat=Fluggebiet&page=Rauschberg']]},
- {id:'rauschberg-w', name:'Rauschberg West/Nordwest', reg:'Ruhpolding · DE', lat:47.73302, lon:12.68571, alt:1645, dirs:[292,270,315], lic:'?', ok:true,
+ {id:'rauschberg-w', name:'Rauschberg West/Nordwest', reg:'Ruhpolding · DE', lat:47.73302, lon:12.68571, alt:1645, dirs:[292,270,315], lic:'?', ok:true, src:'DHV',
   access:'Rauschbergbahn oder Hike & Fly', land:[47.75214,12.66556,'Landeplatz Fischerwirt'],
   warn:'Naturstartplatz mit Platz für nur einen Gleitschirm, Schwierigkeit „schwer“ (paragliding365).',
   info:'Naturstartplatz für Gleitschirm und Drachen (DHV).',
   corr:[{dir:292,set:[292,270,315],name:'West/Nordwest',len:1500}],
   win:{lift:'Laut DHV-Datenbank derzeit kein Bahnbetrieb – Hike & Fly.', ski:'Kein Skibetrieb.'},
   links:[['DHV-Gelände Rauschberg','https://service.dhv.de/db2/details.php?qi=glp_details&item=335']]},
- {id:'rauschberg-so', name:'Rauschberg Südost', reg:'Ruhpolding · DE', lat:47.73285, lon:12.68610, alt:1640, dirs:[135,112,157], lic:'?', ok:true,
+ {id:'rauschberg-so', name:'Rauschberg Südost', reg:'Ruhpolding · DE', lat:47.73285, lon:12.68610, alt:1640, dirs:[135,112,157], lic:'?', ok:true, src:'DHV',
   access:'Rauschbergbahn oder Hike & Fly',
   warn:'Nur Gleitschirm. Keine Starts im Naturschutzgebiet auf der Südseite – nur den markierten Startplatz im Gipfelbereich nutzen.',
   info:'Naturstartplatz für Gleitschirm (DHV). Landeplatz laut DCB.',
@@ -361,10 +389,23 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const angDiff = (a,b) => {const d=Math.abs(((a-b)%360+360)%360);return d>180?360-d:d};
 const dirName = d => DIRN[Math.round(((d%360)+360)%360/45)%8];
+const DIR16 = ['N','NNO','NO','ONO','O','OSO','SO','SSO','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const dir16 = d => DIR16[Math.round(((d%360)+360)%360/22.5)%16];
 const km = (a,b,c,d) => {const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(x)))};
 const lim = () => {const p=PROF[$('prof').value];return {w:+settings.w||p.w,g:+settings.g||p.g,h:+settings.h||p.h,f:+settings.f||p.f}};
 const levelFor = alt => alt<1250?'900hPa':alt<1750?'850hPa':alt<2250?'800hPa':alt<2750?'750hPa':'700hPa';
 const levelM = {'900hPa':'~1000 m','850hPa':'~1500 m','800hPa':'~2000 m','750hPa':'~2500 m','700hPa':'~3000 m'};
+/* Wind auf exakter Starthöhe: lineare Interpolation der Windvektoren zwischen den Druckflächen */
+const LV = [[1000,'900hPa'],[1500,'850hPa'],[2000,'800hPa'],[2500,'750hPa'],[3000,'700hPa']];
+function windAt(H, h, alt){
+  const a = Math.max(1000, Math.min(3000, alt));
+  let k = 0; while (k < LV.length-2 && a > LV[k+1][0]) k++;
+  const [z1,l1] = LV[k], [z2,l2] = LV[k+1], t = (a-z1)/(z2-z1);
+  const s1=H['wind_speed_'+l1][h], d1=H['wind_direction_'+l1][h], s2=H['wind_speed_'+l2][h], d2=H['wind_direction_'+l2][h];
+  if (s1==null||s2==null||d1==null||d2==null) return {ws:s1??s2, wd:d1??d2};
+  const r=Math.PI/180, u=(1-t)*s1*Math.sin(d1*r)+t*s2*Math.sin(d2*r), v=(1-t)*s1*Math.cos(d1*r)+t*s2*Math.cos(d2*r);
+  return {ws:(1-t)*s1+t*s2, wd:(Math.atan2(u,v)/r+360)%360};
+}
 const bandOf = alt => alt>=2750?3000:alt>=2250?2500:alt>=1750?2000:alt>=1250?1500:1000;
 const bandName = {3000:'Startplätze um 3000 m (2750–3250 m)',2500:'Startplätze um 2500 m (2250–2750 m)',2000:'Startplätze um 2000 m (1750–2250 m)',1500:'Startplätze um 1500 m (1250–1750 m)',1000:'Startplätze um 1000 m und tiefer (unter 1250 m)'};
 /* Mittelwert Wind (Vektor) über Stunden */
@@ -398,8 +439,8 @@ const worst = (...a) => a.reduce((m,x)=>RANK[x]>RANK[m]?x:m,'g');
 function launchesOf(s){
   if (s.corr) return s.corr;
   const spread = Math.max(...s.dirs.map(d=>angDiff(d,s.dirs[0])));
-  if (spread > 50) return s.dirs.map(d=>({dir:d, set:[d-20,d,d+20], name:dirName(d)}));
-  return [{dir:s.dirs[0], set:s.dirs, name:dirName(s.dirs[0])}];
+  if (spread > 50) return s.dirs.map(d=>({dir:d, set:[d-20,d,d+20], name:dir16(d)}));
+  return [{dir:s.dirs[0], set:s.dirs, name:dir16(s.dirs[0])}];
 }
 function dest(lat, lon, brg, m){
   const R=6371000, r=Math.PI/180, d=m/R, b=brg*r, a1=lat*r, o1=lon*r;
@@ -417,7 +458,7 @@ function corridorPts(s, l){
 function rateHour(s, w, h, foehn, dirs){
   if (s.lic==='B') return {st:'o', why:['B-Lizenz erforderlich']};
   const L = lim(), lv = levelFor(s.alt), H = w.hourly;
-  const ws = H['wind_speed_'+lv][h], wd = H['wind_direction_'+lv][h];
+  const wa = windAt(H, h, s.alt), ws = wa.ws, wd = wa.wd;
   const g = H.wind_gusts_10m[h], h7 = H.wind_speed_700hPa[h], pr = H.precipitation[h], cl = H.cloud_cover_low[h];
   if (ws==null) return {st:'o', why:['keine Daten']};
   const why = []; let st = 'g';
@@ -510,7 +551,7 @@ function popupHtml(s, i){
   if (wx){
     const keys = dayKeys(); const H = wx[i].hourly;
     const hs = H.time.map((t,k)=>[t,k]).filter(([t])=>t.slice(0,10)===keys[dayIdx] && +t.slice(11,13)>=8 && +t.slice(11,13)<=17).map(x=>x[1]);
-    tbl = `<div class="tw"><table><tr><th></th><th>Uhr</th><th>Wind ${levelM[lv]}</th><th>Böen</th><th>3000 m</th><th>mm</th><th>Föhn</th></tr>`+
+    tbl = `<div class="tw"><table><tr><th></th><th>Uhr</th><th>Wind ${s.alt} m</th><th>Böen</th><th>3000 m</th><th>mm</th><th>Föhn</th></tr>`+
       hs.map(h=>{const r=rateHour(s,wx[i],h,foehnAt(h)); const f=foehnAt(h);
         return `<tr title="${esc(r.why.join(', ')||'passt')}"><td class="s ${r.st}"></td><td>${H.time[h].slice(11,16)}</td>
         <td><span class="arrow" style="transform:rotate(${(r.wd??0)+180}deg)">↑</span> ${r.ws!=null?Math.round(r.ws):'–'} ${r.wd!=null?dirName(r.wd):''}</td>
@@ -521,7 +562,9 @@ function popupHtml(s, i){
   const nav = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}`;
   const burn = `https://burnair.cloud/?lat=${s.lat}&lng=${s.lon}&zoom=13`;
   return `<div class="pp"><h4>${esc(s.name)}</h4>
-   <div class="meta">${esc(s.reg)} · ${s.alt} m · Start ${esc(dirsTxt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km Luftlinie · ${s.ok?'Quelle geprüft':'ungeprüft'}</div>
+   <div class="facts"><div><b>${s.alt} m</b><span>Starthöhe NN</span></div><div><b>${esc(launchesOf(s).map(l=>l.name).join(' / '))}</b><span>Startrichtung</span></div><div><b>${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</b><span>ab Traunstein</span></div></div>
+   <div class="meta">${esc(s.reg)} · ${s.src?'Daten: '+esc(s.src):(s.ok?'Quelle geprüft':'<b style="color:#f2c94c">Startrichtung ungeprüft – im DHV-Verzeichnis prüfen</b>')}</div>
+   ${wx&&day&&day.best&&day.best.ws!=null?`<div class="info"><b>Wind auf Starthöhe ${s.alt} m ab ${wx[i].hourly.time[day.best.h].slice(11,16)} Uhr:</b> ${Math.round(day.best.ws)} km/h aus ${dir16(day.best.wd)} · Böen ${Math.round(day.best.g)} km/h · Höhenwind 3000 m ${Math.round(day.best.h7)} km/h</div>`:''}
    ${day?`<div class="info"><b>${{g:'Passt',y:'Grenzwertig',r:'Nicht fliegen',o:'Ausgeschlossen'}[day.st]}</b> im gewählten Zeitfenster${day.best&&day.st!=='r'?' – beste Stunde '+wx[i].hourly.time[day.best.h].slice(11,16)+' Uhr':''}${day.why.length?' · '+esc(day.why.join(', ')):''}</div>`:''}
    ${wx&&s.lic!=='B'?`<div class="meta" style="margin:4px 0">Startrichtungen &amp; Abflugkorridore:</div><div class="chips">${launchesOf(s).map(l=>{const r=rateDay(s,i,dayIdx,l.set);return `<span class="lc ${r.st}" title="${esc(r.why.join(', ')||'passt')}">${esc(l.name||dirName(l.dir))} ${Math.round(((l.dir%360)+360)%360)}°</span>`}).join('')}</div>`:''}
    ${s.warn?`<div class="warn">${esc(s.warn)}</div>`:''}
@@ -540,8 +583,7 @@ function popupHtml(s, i){
    </details></div>`;
 }
 
-map.on('popupopen', e => {
-  const el = e.popup.getElement();
+function wireDetail(el){
   const sv = el.querySelector('[data-save]');
   if (sv) sv.onclick = () => {
     const id = sv.dataset.save;
@@ -549,16 +591,32 @@ map.on('popupopen', e => {
     const alt = +el.querySelector('[data-alt]').value || undefined;
     if (!dirs.length) return;
     overrides[id] = Object.assign({}, overrides[id], {dirs, alt, ok:true});
-    LS.set('overrides', overrides); buildSites(); render(); openSite(id);
+    LS.set('overrides', overrides); buildSites(); render(); showDetail(id);
   };
   const dl = el.querySelector('[data-del]');
-  if (dl) dl.onclick = () => { extra = extra.filter(s=>s.id!==dl.dataset.del); LS.set('extra',extra); buildSites(); map.closePopup(); render(); };
-});
+  if (dl) dl.onclick = () => { extra = extra.filter(s=>s.id!==dl.dataset.del); LS.set('extra',extra); buildSites(); closeDetail(); render(); };
+}
 
+const narrow = () => matchMedia('(max-width: 820px)').matches;
+function showDetail(id){
+  const i = sites.findIndex(x=>x.id===id); if (i<0) return;
+  const s = sites[i];
+  if (narrow()){
+    map.closePopup();
+    $('sheetBody').innerHTML = popupHtml(s,i);
+    $('sheet').hidden = false; $('sheetBody').scrollTop = 0;
+    wireDetail($('sheetBody'));
+  } else {
+    const pop = L.popup({maxWidth:460, maxHeight:Math.max(260, Math.round(map.getSize().y*0.78)), autoPanPadding:[20,20]})
+      .setLatLng([s.lat,s.lon]).setContent(popupHtml(s,i)).openOn(map);
+    wireDetail(pop.getElement());
+  }
+}
+function closeDetail(){ $('sheet').hidden = true; map.closePopup(); }
 function openSite(id){
   const m = markers[id]; if (!m) return;
   map.setView(m.getLatLng(), Math.max(map.getZoom(), 12));
-  m.openPopup();
+  showDetail(id);
 }
 
 /* ---------- Darstellung ---------- */
@@ -579,8 +637,9 @@ function render(){
   const rated = sites.map((s,i)=>({s,i,day: wx?rateDay(s,i,dayIdx):{st:'o',why:[],best:null}}));
   rated.forEach(({s,i,day})=>{
     const m = L.marker([s.lat,s.lon],{icon:icon(s,day.st),title:s.name,riseOnHover:true}).addTo(map);
-    m.bindPopup(()=>popupHtml(s,i),{maxWidth:460});
+    m.on('click', ()=>showDetail(s.id));
     markers[s.id] = m;
+    m.bindTooltip(`${s.alt} m`, {permanent:true, direction:'bottom', offset:[0,14], className:'altlbl'});
     if (s.land) L.circleMarker([s.land[0],s.land[1]],{radius:4,color:'#4fc1c6',weight:2,fillOpacity:0}).addTo(landLayer).bindTooltip(s.land[2]);
     if (s.lic!=='B') launchesOf(s).forEach(l=>{
       const st = wx ? rateDay(s,i,dayIdx,l.set).st : 'o';
@@ -617,7 +676,7 @@ function render(){
     const ln = liftNote(s, dayKeys()[dayIdx]);
     const chips = s.lic==='B' ? '' : launchesOf(s).map(l=>`<span class="lc ${rateDay(s,i,dayIdx,l.set).st}">${esc(l.name||dirName(l.dir))}</span>`).join('');
     const wtag = ln ? `<span class="tag w">${esc(ln)}</span>` : s.win&&s.win.skiBan ? `<span class="tag w">${esc(s.win.skiTag||'Kein Start bei Skibetrieb')}</span>` : '';
-    return `<button class="site${day.st==='g'?' flysite':''}" data-id="${esc(s.id)}"><span class="dot ${day.st}${day.st==='g'?' blink':''}"></span><b>${esc(s.name)}</b><em>${esc(bt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</em><small>${esc(s.reg)} · ${s.alt} m · Start ${esc(s.dirs.map(dirName).filter((v,k,a)=>a.indexOf(v)===k).join('/'))}${s.ok?'':' · ungeprüft'} — ${esc(sub)}${wtag}</small>${chips?`<span class="chips">${chips}</span>`:''}</button>`;
+    return `<button class="site${day.st==='g'?' flysite':''}" data-id="${esc(s.id)}"><span class="dot ${day.st}${day.st==='g'?' blink':''}"></span><b>${esc(s.name)}</b><em>${esc(bt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</em><small><b class="alt">Start ${s.alt} m</b> · ${esc(launchesOf(s).map(l=>l.name).join('/'))} · ${esc(s.reg)}${s.ok?'':' · <span style="color:#f2c94c">ungeprüft</span>'}${day.best&&day.best.ws!=null?' · Wind Starthöhe '+Math.round(day.best.ws)+' km/h '+dir16(day.best.wd):''} — ${esc(sub)}${wtag}</small>${chips?`<span class="chips">${chips}</span>`:''}</button>`;
   };
   rated.sort((a,b)=>RANK[a.day.st]-RANK[b.day.st] || km(HOME.lat,HOME.lon,a.s.lat,a.s.lon)-km(HOME.lat,HOME.lon,b.s.lat,b.s.lon));
   $('list').innerHTML = BANDS.map(b=>{
@@ -655,8 +714,9 @@ async function load(){
 /* ---------- Ereignisse ---------- */
 $('days').addEventListener('click', e=>{const b=e.target.closest('.day'); if(!b) return; dayIdx=+b.dataset.d; LS.set('day',dayIdx); render();});
 function setView(v){ document.body.dataset.view=v; $('tMap').setAttribute('aria-pressed',v==='map'); $('tList').setAttribute('aria-pressed',v==='list'); if(v==='map') setTimeout(()=>map.invalidateSize(),50); }
-$('tMap').addEventListener('click', ()=>setView('map'));
-$('tList').addEventListener('click', ()=>setView('list'));
+$('sheetClose').addEventListener('click', closeDetail);
+$('tMap').addEventListener('click', ()=>{ closeDetail(); setView('map'); });
+$('tList').addEventListener('click', ()=>{ closeDetail(); setView('list'); });
 setView('map');
 $('list').addEventListener('click', e=>{const b=e.target.closest('.site'); if(!b) return; setView('map'); setTimeout(()=>openSite(b.dataset.id),80);});
 $('win').addEventListener('change', ()=>{LS.set('win',$('win').value); render();});
