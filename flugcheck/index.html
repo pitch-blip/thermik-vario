@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flugcheck Chiemgau</title>
+<meta name="theme-color" content="#0b1433">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Flugcheck">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{--navy:#0b1433;--navy2:#141f47;--line:#26325e;--ink:#eef1fb;--mute:#9aa6cf;--go:#2fbf71;--warn:#f2c94c;--no:#e8452c;--off:#6b7392;--acc:#4fc1c6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--navy);color:var(--ink);font:15px/1.45 "Red Hat Text",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding-top:max(10px,env(safe-area-inset-top))!important;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--navy)}
+header h1{font:800 22px/1.05 "Red Hat Display",sans-serif;margin:0;letter-spacing:-.01em}
+header h1 small{display:block;font:500 12px "Red Hat Text";color:var(--mute);letter-spacing:0}
+#days{display:flex;gap:6px;overflow-x:auto;flex:1 1 360px;padding-bottom:2px}
+.day{flex:none;border:1px solid var(--line);background:var(--navy2);border-radius:10px;padding:6px 10px;min-height:44px;cursor:pointer;text-align:left}
+.day b{display:block;font-weight:700}
+.day span{font-size:12px;color:var(--mute)}
+.day i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--off)}
+.day[aria-pressed=true]{border-color:var(--acc);background:#1b2a5e}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctl select,.btn{background:var(--navy2);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;cursor:pointer}
+.btn:hover,.day:hover{border-color:var(--mute)}
+.btn.pri{background:var(--acc);color:#06212a;border-color:var(--acc);font-weight:700}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<header>
+  <h1>Flugcheck Chiemgau<small>Startplätze, Wind &amp; Föhn auf einen Blick</small></h1>
+  <div id="days" role="group" aria-label="Tag wählen"></div>
+  <div class="ctl">
+    <select id="win" aria-label="Zeitfenster">
+      <option value="9-12">Vormittag 9–12 Uhr</option>
+      <option value="11-15" selected>Mittag 11–15 Uhr</option>
+      <option value="13-16">Nachmittag 13–16 Uhr</option>
+      <option value="9-16">Ganzer Tag 9–16 Uhr</option>
+    </select>
+    <select id="prof" aria-label="Pilotenprofil">
+      <option value="ein" selected>Profil: Einsteiger (A)</option>
+      <option value="erf">Profil: Erfahren</option>
+    </select>
+    <button class="btn" id="reload" title="Wetter neu laden">Aktualisieren</button>
+    <button class="btn" id="openSet">Einstellungen</button>
+    <button class="btn pri" id="installBtn" hidden>App installieren</button>
+  </div>
+</header>
+
+<style>
+main{flex:1;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);min-height:0}
+#side{overflow-y:auto;border-right:1px solid var(--line);padding:14px 16px 24px}
+#map{min-height:0;background:#1a2244}
+@media(max-width:820px){body{overflow:auto}main{grid-template-columns:1fr;grid-template-rows:58vh auto}#map{order:-1;height:58vh}#side{border-right:0;overflow:visible}}
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:12px;background:var(--navy2);border:1px solid var(--line)}
+.banner h2{font:800 20px/1.1 "Red Hat Display";margin:0 0 4px}
+.banner p{margin:0;color:var(--mute);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.kpi{background:var(--navy2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpi b{display:block;font:800 20px/1.1 "Red Hat Display"}
+.kpi span{font-size:12px;color:var(--mute)}
+.scale{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--go),var(--warn) 50%,var(--no));margin:6px 0 2px;position:relative}
+.scale i{position:absolute;top:-4px;width:4px;height:16px;background:#fff;border-radius:2px}
+h3{font:800 15px "Red Hat Display";margin:16px 0 8px;color:var(--mute)}
+.site{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);background:var(--navy2);border-radius:12px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
+.site:hover{border-color:var(--mute)}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--off)}
+.g{background:var(--go)}.y{background:var(--warn)}.r{background:var(--no)}.o{background:var(--off)}
+.site b{font-weight:700}
+.site small{grid-column:2/4;color:var(--mute);font-size:13px}
+.site em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+.note{font-size:12.5px;color:var(--mute);margin-top:14px}
+.note a{color:var(--acc)}
+#status{font-size:13px;color:var(--mute);margin-bottom:10px}
+.tag{display:inline-block;margin:4px 0 0 0;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.tag.w{background:#4a3410;color:#f7d98a;margin-left:6px}
+#tabs{display:none}
+@media(max-width:820px){
+  body{overflow:hidden}
+  main{display:block;position:relative;flex:1;min-height:0}
+  #map,#side{position:absolute;inset:0;height:auto}
+  #side{overflow-y:auto;padding-bottom:84px;background:var(--navy)}
+  body[data-view=map] #side{display:none}
+  body[data-view=list] #map{visibility:hidden}
+  #tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1000}
+  #tabs button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--navy2);font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  #tabs button[aria-pressed=true]{background:var(--acc);color:#06212a;border-color:var(--acc)}
+  header{padding:8px 10px;gap:8px}
+  header h1{font-size:18px}header h1 small{display:none}
+  .ctl{width:100%}.ctl select{flex:1 1 140px}.ctl .btn{flex:1 1 auto}
+  .leaflet-control-zoom{display:none}
+}
+table.prof th,table.prof td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.prof th{color:var(--mute);font-weight:500}
+table.prof tr.hl td{background:#1b2a5e}
+.arrow{display:inline-block}
+.panel{background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.panel p{margin:6px 0 0;font-size:12.5px;color:var(--mute)}
+</style>
+<main>
+  <aside id="side">
+    <div id="status">Lade Wetterdaten …</div>
+    <div class="banner" id="foehn"><h2>Föhn-Indikator</h2><p>wird berechnet …</p></div>
+    <div class="kpis" id="kpis"></div>
+    <h3>Windprofil Chiemgau (Mittel im Zeitfenster)</h3>
+    <div class="panel" id="profile"></div>
+    <h3>Startplätze nach Höhenstufe</h3>
+    <div id="list"></div>
+    <p class="note">
+      Ampel = Modellprognose (Open-Meteo, ICON/ECMWF) gegen Startrichtung, Wind auf Starthöhe, Böen, Höhenwind ca. 3000 m, Niederschlag, Föhndruckdifferenz.
+      Sie ersetzt nicht die Beurteilung am Startplatz, die DHV-/ÖAeC-Geländeauflagen und die örtlichen Regeln.
+      Startplätze mit „ungeprüft“ haben recherchierte, aber nicht amtlich bestätigte Koordinaten bzw. Startrichtungen – vor dem ersten Flug im
+      <a href="https://www.dhv.de/piloteninfos/gelaende-luftraum-natur/fluggelaende/gelaendedaten/" target="_blank" rel="noopener">DHV-Geländeverzeichnis</a> prüfen und bei Bedarf im Popup korrigieren.
+    </p>
+  </aside>
+  <div id="map" aria-label="Topografische Karte der Startplätze"></div>
+</main>
+<nav id="tabs" aria-label="Ansicht"><button id="tMap" aria-pressed="true">Karte</button><button id="tList" aria-pressed="false">Liste &amp; Wind</button></nav>
+
+<style>
+dialog{background:var(--navy);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:min(640px,94vw);width:100%;padding:0}
+dialog::backdrop{background:rgba(3,6,20,.6)}
+.dlg{padding:18px 20px}
+.dlg h2{font:800 22px "Red Hat Display";margin:0 0 12px}
+.dlg label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.dlg input[type=text],.dlg input[type=number]{width:100%;min-height:44px;background:var(--navy2);border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.hint{font-size:12.5px;color:var(--mute);margin:4px 0 0}
+.hint a{color:var(--acc)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--navy);color:var(--ink);border:1px solid var(--line)}
+.leaflet-popup-content{margin:12px 14px;font:14px/1.4 "Red Hat Text",sans-serif;width:min(420px,78vw)!important}
+.leaflet-container a.leaflet-popup-close-button{color:var(--mute)}
+.pp h4{font:800 18px/1.1 "Red Hat Display";margin:0 0 2px}
+.pp .meta{color:var(--mute);font-size:13px;margin-bottom:8px}
+.pp .warn{background:#3a1d1a;border-left:3px solid var(--no);padding:6px 8px;border-radius:6px;margin:6px 0;font-size:13px}
+.pp .info{background:#1b2a5e;border-left:3px solid var(--acc);padding:6px 8px;border-radius:6px;margin:6px 0;font-size:13px}
+.pp table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:6px}
+.pp th,.pp td{padding:3px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.pp th{color:var(--mute);font-weight:500}
+.pp td.s{width:10px;padding:0}
+.pp .tw{overflow-x:auto}
+.pp .links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+.pp .links a{color:var(--acc)}
+.pp .dirs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.pp .dirs label{display:flex;align-items:center;gap:3px;background:var(--navy2);border:1px solid var(--line);border-radius:8px;padding:4px 7px;font-size:13px;cursor:pointer}
+.pp button{background:var(--navy2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.arrow{display:inline-block}
+.mk{background:none;border:0}
+</style>
+<dialog id="set">
+  <form class="dlg" id="setForm" method="dialog">
+    <h2>Einstellungen</h2>
+    <label for="aipKey">openAIP-API-Schlüssel (Lufträume, Flugplätze – kostenlos auf openaip.net)</label>
+    <input type="text" id="aipKey" autocomplete="off" placeholder="leer = Luftraum-Ebene aus">
+    <p class="hint">Die ICAO-Karte der DFS ist lizenzpflichtig und frei nicht als Kartenebene verfügbar. openAIP zeigt Lufträume (CTR, TMZ, ED-R …) aus offenen Daten. Registrierung: <a href="https://www.openaip.net" target="_blank" rel="noopener">openaip.net</a> → Konto → API-Clients.</p>
+    <label for="custUrl">Eigene Kartenebene (XYZ-Kachel-URL, z. B. einer lizenzierten Luftfahrtkarte)</label>
+    <input type="text" id="custUrl" autocomplete="off" placeholder="https://…/{z}/{x}/{y}.png">
+    <div class="grid2">
+      <div><label for="maxW">Max. Wind auf Starthöhe (km/h)</label><input type="number" id="maxW" min="5" max="40"></div>
+      <div><label for="maxG">Max. Böen (km/h)</label><input type="number" id="maxG" min="10" max="60"></div>
+      <div><label for="maxH">Max. Höhenwind ~3000 m (km/h)</label><input type="number" id="maxH" min="10" max="70"></div>
+      <div><label for="maxF">Föhn-Druckdifferenz Warnung ab (hPa)</label><input type="number" id="maxF" min="1" max="8" step="0.5"></div>
+    </div>
+    <p class="hint">Werte gelten für „Grün“. „Gelb“ liegt jeweils ca. 50 % darüber. Leer lassen = Werte des gewählten Profils.</p>
+    <div class="row">
+      <button class="btn pri" value="save" id="saveSet">Speichern</button>
+      <button class="btn" value="cancel">Abbrechen</button>
+      <button class="btn" type="button" id="resetSites">Startplatz-Änderungen zurücksetzen</button>
+    </div>
+    <h2 style="margin-top:22px">Weitere Startplätze</h2>
+    <p class="hint">Lädt Startplätze aus der offenen Datenbank paragliding.earth (CC BY-SA) rund um den aktuellen Kartenausschnitt. Diese erscheinen als „ungeprüft“ – Zulassung und Lizenzauflagen immer im DHV-Verzeichnis bzw. beim Geländehalter prüfen.</p>
+    <div class="row">
+      <button class="btn" type="button" id="pge">Startplätze im Kartenausschnitt laden</button>
+      <button class="btn" type="button" id="addMode">Startplatz per Klick in die Karte hinzufügen</button>
+    </div>
+    <p class="hint" id="pgeMsg"></p>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+/* ---------- Startplätze ----------
+   dirs = Startrichtungen in Grad (Richtung, AUS der der Wind wehen soll; 0 = Nord)
+   lic: 'A' = ohne B-Lizenz nutzbar (lt. Recherche), 'B' = B-Lizenz nötig, '?' = unklar
+   ok: true = Startrichtung/Koordinate aus DHV-Gutachten/Betreiberquelle, false = recherchiert/ungefähr */
+const HOME = {lat: 47.868, lon: 12.643};
+const BASE_SITES = [
+ /* ---------- Deutschland ---------- */
+ {id:'unternberg', name:'Unternberg Gipfel (Nord)', reg:'Ruhpolding · DE', lat:47.7247, lon:12.6195, alt:1420, dirs:[0,337,22], lic:'A', ok:false,
+  access:'Unternbergbahn oder ca. 1:45 h zu Fuß', land:[47.7250,12.6567,'Landeplatz Laubau'],
+  warn:'Bei Ostwind-Komponente gefährliches Lee am Nordstart (tödlicher Unfall lt. DHV-Bericht).',
+  win:{from:'2026-12-26', lift:'Sessellift: Wintersaison lt. Planung ab 26.12.2026, vorher nur zu Fuß.', ski:'Skigebiet: Regeln für Starts bei laufendem Skibetrieb beim DCB Ruhpolding erfragen.'},
+  links:[['DCB Ruhpolding','https://www.dcb-ruhpolding.de'],['Unternbergbahn','http://www.unternberg.de/']]},
+ {id:'unternberg-600', name:'Unternberg Bärngschwendt 600 (Skiabfahrt)', reg:'Ruhpolding · DE', lat:47.7275, lon:12.6267, alt:1310, dirs:[45,22,67], lic:'A', ok:true,
+  access:'Unternbergbahn oder zu Fuß', land:[47.7250,12.6567,'Landeplatz Laubau'],
+  info:'DHV-Zulassung: Startrichtung 45°, geeignet für A-Schein, B-Schein, Doppelsitzer, Ausbildung. Landung nur auf den Landeplätzen des DCB Ruhpolding.',
+  win:{from:'2026-12-26', skiBan:true, lift:'Sessellift lt. Planung ab 26.12.2026.', ski:'Start liegt in der Skiabfahrt: Starts bei gleichzeitigem Skibetrieb sind verboten (DHV-Auflage) – nur außerhalb der Liftzeiten.'},
+  links:[['DHV-Zulassung (PDF)','https://service.dhv.de/dbfiles/managed/gelaende/2021/06/unternberg_brngschwend_skiab.pdf'],['DCB Ruhpolding','https://www.dcb-ruhpolding.de']]},
+ {id:'kampen-o', name:'Kampenwand oben (Sonnenalm)', reg:'Aschau · DE', lat:47.75328, lon:12.35277, alt:1450, dirs:[292], lic:'?', ok:true,
+  access:'Kampenwandbahn, Start nördlich der Bergstation',
+  warn:'Steht der Windsack unten am Hirschstein auf Nord/Nordost bei Westwind oben: NICHT starten – Rotor (lt. Kampenwandflieger).',
+  win:{from:'2026-12-25', lift:'Kampenwandbahn: Revision, nächster Fahrtag lt. Betreiber 25.12.2026.', ski:'Kleines Skigebiet ab 25.12.: auf Pistenbetrieb achten, Regeln bei den Kampenwandfliegern erfragen.'},
+  links:[['Startplatz-Info Kampenwand','https://www.kampenwand.de']]},
+ {id:'kampen-u', name:'Kampenwand unten (Hirschstein)', reg:'Aschau · DE', lat:47.75713, lon:12.35198, alt:1360, dirs:[0,315,22], lic:'?', ok:true,
+  access:'ca. 10 min zu Fuß von der Bergstation (Skiabfahrt)',
+  warn:'Nord ideal, West ok, leichter Nordost ok (lt. Kampenwandflieger).',
+  win:{from:'2026-12-25', lift:'Kampenwandbahn: nächster Fahrtag lt. Betreiber 25.12.2026.', ski:'Zugang entlang der Skiabfahrt – bei Skibetrieb Vorsicht/Regeln erfragen.'},
+  links:[['Startplatz-Info Kampenwand','https://www.kampenwand.de']]},
+ {id:'hochries-n', name:'Hochries Nord', reg:'Samerberg · DE', lat:47.7493, lon:12.2489, alt:1520, dirs:[0,22,337], lic:'?', ok:false,
+  access:'Hochriesbahn oder zu Fuß', warn:'Sehr steiler Startplatz mit kurzer Anlauffläche.',
+  win:{lift:'Hochriesbahn: Winterbetrieb unklar – vor der Fahrt prüfen, sonst zu Fuß.', ski:'Kein Skigebiet am Startplatz.'},
+  links:[['GSC Hochries','https://www.gsc-hochries.de'],['Webcam','https://www.foto-webcam.eu/webcam/hochries/']]},
+ {id:'hochries-w', name:'Hochries West', reg:'Samerberg · DE', lat:47.7487, lon:12.2478, alt:1520, dirs:[270,247,292], lic:'?', ok:false,
+  access:'Hochriesbahn oder zu Fuß', win:{lift:'Hochriesbahn: Winterbetrieb unklar – vorher prüfen.', ski:'Kein Skigebiet am Startplatz.'},
+  links:[['GSC Hochries','https://www.gsc-hochries.de']]},
+ {id:'hochries-s', name:'Hochries Süd', reg:'Samerberg · DE', lat:47.7480, lon:12.2492, alt:1500, dirs:[180,157,202], lic:'?', ok:false,
+  access:'Hochriesbahn oder zu Fuß', info:'Startplatz Süd wurde 2024 vom DHV begutachtet – Auflagen im Gutachten prüfen.',
+  win:{lift:'Hochriesbahn: Winterbetrieb unklar – vorher prüfen.', ski:'Kein Skigebiet am Startplatz.'},
+  links:[['GSC Hochries','https://www.gsc-hochries.de']]},
+ {id:'predigtstuhl', name:'Predigtstuhl', reg:'Bad Reichenhall · DE', lat:47.6972, lon:12.8786, alt:1580, dirs:[0,22,45], lic:'?', ok:false,
+  access:'Predigtstuhlbahn',
+  win:{lift:'Predigtstuhlbahn: Angaben widersprüchlich (Winterfahrplan Mi–So vs. Revisionspause) – vorher anrufen: +49 8651 96850.', ski:'Kein Pistenbetrieb am Gipfel.'},
+  links:[['GSC Bad Reichenhall','https://www.gleitschirmclub-reichenhall.de']]},
+ {id:'jenner', name:'Jenner', reg:'Schönau am Königssee · DE', lat:47.5785, lon:13.0150, alt:1800, dirs:[315,292,337], lic:'?', ok:false,
+  access:'Jennerbahn, Start nahe der Bergstation (ca. 100 m Fußweg)', warn:'Nationalpark: Steinadler-Schutzzonen in der Brutzeit beachten (Infotafel Talstation).',
+  info:'Landeplatz Brandnerfeld. Startrichtung recherchiert, nicht bestätigt.',
+  win:{lift:'Jennerbahn fährt im Winter (Vorjahr ab Mitte Dezember) – Tagesbetrieb prüfen.', ski:'Kein Skibetrieb mehr seit 2024 – keine Pistenkonflikte am Start.'},
+  links:[['Berchtesgadener Gleitschirmflieger','https://www.berchtesgadener-gleitschirmflieger.de'],['Jennerbahn','https://jennerbahn.de']]},
+ {id:'brauneck', name:'Brauneck Süd', reg:'Lenggries · DE', lat:47.6650, lon:11.5235, alt:1530, dirs:[180,157,202], lic:'A', ok:true,
+  access:'Brauneckbahn', warn:'Flugverbot bei Föhn! Bei SW–W oder SO–O starker Höhenverlust nach dem Start. Bei Ostwind Startplatz Garland, bei Nordwind Nordstart (lt. DHV-Geländetafel).',
+  win:{lift:'Skisaison ca. Anfang Dez. bis Ende März, Bahn ca. 8:15–16:30.', ski:'Skigebiet: im Winter auf die Loipe im Landebereich achten (DHV); Pistenregeln am Start beim Verein erfragen.'},
+  links:[['DHV Geländedaten','https://www.dhv.de/piloteninfos/gelaende-luftraum-natur/fluggelaende/gelaendedaten/']]},
+ {id:'hochfelln', name:'Hochfelln', reg:'Bergen · DE', lat:47.7633, lon:12.5577, alt:1660, dirs:[0], lic:'B', ok:false,
+  access:'Hochfellnseilbahn', warn:'B-Lizenz erforderlich – für dich ausgeschlossen.', links:[]},
+ /* ---------- Österreich ---------- */
+ {id:'koessen-w', name:'Kössen Unterberghorn Gipfel/West', reg:'Kössen · AT', lat:47.6398, lon:12.4423, alt:1700, dirs:[270,247,292], lic:'?', ok:false,
+  access:'Bergbahn Hochkössen + Fußweg',
+  win:{lift:'Bergbahn Hochkössen im Winterbetrieb (Start lt. Betreiber ca. 6.12.).', skiBan:true, skiTag:'Winter: kein Start von/über Pisten', ski:'Im Winter sind Starts von und Flüge über den Skipisten verboten (Bergbahnen Kössen) – nur Startplätze abseits der Pisten, vor Ort fragen.'},
+  links:[['Holfuy Windmessung Gipfel','https://holfuy.com/de/weather/1868'],['Bergbahn Hochkössen','https://skisport.com/hochkoessen/de']]},
+ {id:'koessen-n', name:'Kössen Bärenhütte', reg:'Kössen · AT', lat:47.6448, lon:12.4415, alt:1500, dirs:[0,22,337], lic:'?', ok:false,
+  access:'Gondel Hochkössen, kurzer Fußweg',
+  win:{lift:'Bergbahn Hochkössen im Winterbetrieb.', skiBan:true, skiTag:'Winter: kein Start von/über Pisten', ski:'Im Winter sind Starts von und Flüge über den Skipisten verboten (Bergbahnen Kössen).'},
+  links:[['Bergbahn Hochkössen','https://skisport.com/hochkoessen/de']]},
+ {id:'hohesalve', name:'Hohe Salve', reg:'Hopfgarten · AT', lat:47.4632, lon:12.1956, alt:1800, dirs:[270,315,225], lic:'?', ok:false,
+  access:'Salvenbahn 1 + 2 (Paragleiter-Bergfahrt ca. 24 €) oder SkiWelt-Skipass',
+  warn:'SW-Startplatz nahe der Kabinenbahn: 50 m Mindestabstand zu Seilbahnen (tödlicher Unfall 2024 bei Seitenwind lt. DHV).',
+  info:'Wiesenstart Richtung West/Nordwest am Gipfel (Koordinate ca.).',
+  win:{lift:'SkiWelt: Paragleiten im Winter ausdrücklich angeboten, Salvenbahn I in Betrieb.', ski:'Start am Gipfel im Skigebiet – Pistenregeln und Abstände zu Liften beachten.'},
+  links:[['SkiWelt Paragliding','https://skiwelt.at/paragliding']]},
+ {id:'choralpe', name:'Choralpe', reg:'Westendorf · AT', lat:47.4080, lon:12.2070, alt:1810, dirs:[0,45,225,270,315], lic:'?', ok:false,
+  access:'Alpenrosenbahn 1 + 2 (Paragleiter-Bergfahrt ca. 29 €) oder SkiWelt-Skipass',
+  info:'Windrichtungen lt. Fluggebietsinfo N, NO, SW, W, NW. Koordinate ca. Flugschule Fly Tirol vor Ort.',
+  win:{lift:'SkiWelt Westendorf: Winter-Paragleiten mit eigenem Ticket.', ski:'Start im Skigebiet – Regeln bei der Flugschule Westendorf erfragen.'},
+  links:[['SkiWelt Westendorf Paragliding','https://www.skiwelt.at/westendorf/en/paragliding.html'],['Fly Tirol','http://www.fly-tirol.com']]},
+ {id:'hahnenkamm', name:'Hahnenkamm', reg:'Kitzbühel · AT', lat:47.4242, lon:12.3653, alt:1660, dirs:[22,0,45], lic:'?', ok:false,
+  access:'Hahnenkammbahn', info:'Startrichtung recherchiert, nicht bestätigt.',
+  win:{lift:'KitzSki: volle Skiverbindung ab 11.12.2026.', ski:'Mitten im Skigebiet (Streif) – Startregeln bei Skibetrieb unklar, vorher bei KitzSki/Flugschule erfragen.'},
+  links:[]},
+ {id:'bischling', name:'Bischlinghöhe', reg:'Werfenweng · AT', lat:47.4718, lon:13.2318, alt:1830, dirs:[135,112,157], lic:'?', ok:false,
+  access:'Ikarus-Bahn, Start direkt an der Bergstation (Tagestickets für Paragleiter)', warn:'Pongau: bei Südföhn besonders exponiert. Luftraum nach Norden/Westen beachten.',
+  win:{lift:'Lifte Dezember bis Ostern in Betrieb.', ski:'Beliebtes Winterfluggebiet, Start im Skigebiet auf Schnee – Infotafel am Start beachten.'},
+  links:[['Holfuy Bischling','https://holfuy.com/de/weather/1862'],['Werfenweng Winter-Paragleiten','https://www.werfenweng.eu/en/holiday/winter-spring/paragliding/']]},
+ {id:'gaisberg', name:'Gaisberg (Nord/Ost/West)', reg:'Salzburg · AT', lat:47.8056, lon:13.1125, alt:1280, dirs:[0,45,90,270,315], lic:'?', ok:true,
+  access:'Auto (Gaisbergstraße) oder Gaisbergbus', warn:'Liegt in der CTR Salzburg: Fliegen nur bei aktivierter TRA – vor dem Start prüfen!',
+  info:'Wiesenstartplätze für fast alle Windrichtungen außer SO–S.',
+  win:{lift:'Keine Bahn nötig – Straße im Winter auf Glätte prüfen.', ski:'Kein Skigebiet.'},
+  links:[['Fluggebiet Gaisberg','http://www.paragleiter.com/gaisberg/startplatze/'],['FlyForFun','https://flyforfun.at']]},
+ {id:'zwoelferhorn', name:'Zwölferhorn', reg:'St. Gilgen · AT', lat:47.7440, lon:13.3520, alt:1510, dirs:[0,315,45], lic:'?', ok:true,
+  access:'Zwölferhorn-Seilbahn, 5 min zum Startplatz am Gipfelhang', warn:'Bei Westwind turbulentes, gefährliches Lee (lt. örtlicher Flugschule).',
+  info:'Startrichtung NW–NO (lt. Seilbahn-Info). Koordinate ca.',
+  win:{lift:'Seilbahn Winter 20.11.2026–31.03.2027 täglich 9–16 Uhr.', closed:[['2027-01-07','2027-01-29','Revision']], ski:'Seit 2019 keine Pisten mehr – keine Konflikte mit Skibetrieb.'},
+  links:[['Zwölferhorn-Seilbahn','https://www.zwoelferhorn.at'],['Flugschule Salzkammergut','https://paragleiten.net']]},
+ {id:'zwieselalm', name:'Zwieselalm', reg:'Gosau · AT', lat:47.5530, lon:13.4830, alt:1550, dirs:[45,22,67], lic:'?', ok:false,
+  access:'Panorama-Jet Zwieselalm (Skiregion Dachstein West)', info:'Startrichtung und Koordinate recherchiert, nicht amtlich bestätigt – bitte im Popup korrigieren.',
+  win:{lift:'Dachstein West: durchgehender Skibetrieb im Winter (Vorjahr Anfang Dez. bis Anfang April).', ski:'Start im Skigebiet – Regeln für Paragleiter bei Skibetrieb vor Ort erfragen.'},
+  links:[]},
+ {id:'schmitten', name:'Schmittenhöhe', reg:'Zell am See · AT', lat:47.3290, lon:12.7370, alt:1960, dirs:[0,45,90,135,180,225,270,315], lic:'?', ok:false,
+  access:'Schmittenhöhebahn (oder zu Fuß)', warn:'Achtung bei West-/Nordwind und Föhn. Landeplatz Fürth liegt direkt am Flugplatz Zell am See – Luftraumregeln strikt beachten.',
+  info:'Mehrere Startplätze für fast alle Richtungen – Startrichtung vor Ort wählen.',
+  win:{lift:'Großes Skigebiet (77 km Pisten) im Winterbetrieb.', ski:'Pisten ab 16 Uhr zur Präparierung gesperrt; Start im Skigebiet – Regeln bei Ikarus Pinzgau erfragen.'},
+  links:[['Schmitten Paragleiter-Info','https://www.schmitten.at/en/Schmitten-for/Paraglider'],['Ikarus Pinzgau','https://www.ikarus-pinzgau.com']]}
+];
+
+const DIRN = ['N','NO','O','SO','S','SW','W','NW'];
+const PROF = {ein:{w:12,g:22,h:22,f:2}, erf:{w:18,g:30,h:32,f:3}};
+const REF = [{n:'Bozen',lat:46.50,lon:11.35},{n:'Innsbruck',lat:47.27,lon:11.39},{n:'München',lat:48.14,lon:11.58}];
+const HOURLY = ['wind_speed_10m','wind_direction_10m','wind_gusts_10m','precipitation','cloud_cover_low','pressure_msl',
+  'wind_speed_900hPa','wind_direction_900hPa','wind_speed_850hPa','wind_direction_850hPa',
+  'wind_speed_800hPa','wind_direction_800hPa','wind_speed_750hPa','wind_direction_750hPa','wind_speed_700hPa','wind_direction_700hPa'];
+/* Höhenstufen für Windprofil & Gruppierung (absteigend) */
+const BANDS = [{m:3000,lv:'700hPa'},{m:2500,lv:'750hPa'},{m:2000,lv:'800hPa'},{m:1500,lv:'850hPa'},{m:1000,lv:'900hPa'}];
+
+/* ---------- Speicher ---------- */
+const LS = {get(k,d){try{const v=localStorage.getItem('fc_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+            set(k,v){try{localStorage.setItem('fc_'+k,JSON.stringify(v))}catch(e){}}};
+let settings = LS.get('settings',{});
+let overrides = LS.get('overrides',{});
+let extra = LS.get('extra',[]);
+let sites = [];
+let wx = null, refWx = null, dayIdx = 0;
+
+function buildSites(){
+  sites = BASE_SITES.concat(extra).map(s => Object.assign({}, s, overrides[s.id]||{}));
+}
+buildSites();
+
+/* ---------- Helfer ---------- */
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const angDiff = (a,b) => {const d=Math.abs(((a-b)%360+360)%360);return d>180?360-d:d};
+const dirName = d => DIRN[Math.round(((d%360)+360)%360/45)%8];
+const km = (a,b,c,d) => {const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(x)))};
+const lim = () => {const p=PROF[$('prof').value];return {w:+settings.w||p.w,g:+settings.g||p.g,h:+settings.h||p.h,f:+settings.f||p.f}};
+const levelFor = alt => alt<1250?'900hPa':alt<1750?'850hPa':alt<2250?'800hPa':alt<2750?'750hPa':'700hPa';
+const levelM = {'900hPa':'~1000 m','850hPa':'~1500 m','800hPa':'~2000 m','750hPa':'~2500 m','700hPa':'~3000 m'};
+const bandOf = alt => alt>=2750?3000:alt>=2250?2500:alt>=1750?2000:alt>=1250?1500:1000;
+const bandName = {3000:'Startplätze um 3000 m (2750–3250 m)',2500:'Startplätze um 2500 m (2250–2750 m)',2000:'Startplätze um 2000 m (1750–2250 m)',1500:'Startplätze um 1500 m (1250–1750 m)',1000:'Startplätze um 1000 m und tiefer (unter 1250 m)'};
+/* Mittelwert Wind (Vektor) über Stunden */
+function avgWind(H, lv, hs){
+  let u=0,v=0,s=0,n=0;
+  hs.forEach(h=>{const ws=H['wind_speed_'+lv][h], wd=H['wind_direction_'+lv][h]; if(ws==null||wd==null) return;
+    u+=Math.sin(wd*Math.PI/180); v+=Math.cos(wd*Math.PI/180); s+=ws; n++;});
+  if(!n) return null;
+  return {ws:s/n, wd:(Math.atan2(u,v)*180/Math.PI+360)%360};
+}
+function profileHtml(H, hs, hl){
+  const L = lim();
+  return `<table class="prof"><tr><th>Höhe</th><th>Wind</th><th>Richtung</th><th></th></tr>`+BANDS.map(b=>{
+    const a = avgWind(H,b.lv,hs); if(!a) return '';
+    const max = b.m>=3000?L.h:b.m>=2500?(L.h+L.w)/2:L.w;
+    const st = a.ws<=max?'g':a.ws<=max*1.5?'y':'r';
+    return `<tr${hl===b.m?' class="hl"':''}><td>${b.m} m</td><td>${Math.round(a.ws)} km/h</td><td><span class="arrow" style="transform:rotate(${a.wd+180}deg)">↑</span> ${dirName(a.wd)}</td><td><span class="dot ${st}" style="display:inline-block;width:10px;height:10px"></span></td></tr>`;
+  }).join('')+`</table>`;
+}
+const RANK = {g:0,y:1,r:2,o:3};
+/* Winterbetrieb: Bahn am gewählten Tag? */
+const fmtD = k => k.slice(8,10)+'.'+k.slice(5,7)+'.';
+function liftNote(s, day){
+  const w = s.win; if (!w || !day) return '';
+  if (w.from && day < w.from) return 'Bahn fährt erst ab '+fmtD(w.from)+' – sonst zu Fuß';
+  for (const c of (w.closed||[])) if (day>=c[0] && day<=c[1]) return 'Bahn geschlossen ('+(c[2]||'Revision')+' bis '+fmtD(c[1])+')';
+  return '';
+}
+const worst = (...a) => a.reduce((m,x)=>RANK[x]>RANK[m]?x:m,'g');
+
+/* ---------- Bewertung einer Stunde ---------- */
+function rateHour(s, w, h, foehn){
+  if (s.lic==='B') return {st:'o', why:['B-Lizenz erforderlich']};
+  const L = lim(), lv = levelFor(s.alt), H = w.hourly;
+  const ws = H['wind_speed_'+lv][h], wd = H['wind_direction_'+lv][h];
+  const g = H.wind_gusts_10m[h], h7 = H.wind_speed_700hPa[h], pr = H.precipitation[h], cl = H.cloud_cover_low[h];
+  if (ws==null) return {st:'o', why:['keine Daten']};
+  const why = []; let st = 'g';
+  const dd = Math.min(...s.dirs.map(d=>angDiff(d,wd)));
+  let sd = 'g';
+  if (ws >= 6){
+    if (dd > 112.5){ sd='r'; why.push('Wind von hinten/Lee ('+dirName(wd)+')'); }
+    else if (dd > 67.5){ sd='r'; why.push('Seitenwind '+dirName(wd)); }
+    else if (dd > 45){ sd='y'; why.push('schräg anströmend '+dirName(wd)); }
+  }
+  const sw = ws<=L.w?'g':ws<=L.w*1.5?'y':'r'; if(sw!=='g') why.push('Wind Start '+Math.round(ws)+' km/h');
+  const sg = g<=L.g?'g':g<=L.g*1.4?'y':'r'; if(sg!=='g') why.push('Böen '+Math.round(g)+' km/h');
+  const sh = h7<=L.h?'g':h7<=L.h*1.5?'y':'r'; if(sh!=='g') why.push('Höhenwind '+Math.round(h7)+' km/h');
+  const sp = pr<0.1?'g':pr<0.5?'y':'r'; if(sp!=='g') why.push('Niederschlag '+pr.toFixed(1)+' mm');
+  const sc = cl<70?'g':cl<95?'y':'r'; if(sc!=='g') why.push('tiefe Wolken '+Math.round(cl)+' %');
+  let sf = 'g';
+  if (foehn!=null){ sf = foehn<L.f?'g':foehn<L.f*2?'y':'r'; if(sf!=='g') why.push('Föhn ΔP '+foehn.toFixed(1)+' hPa'); }
+  st = worst(sd,sw,sg,sh,sp,sc,sf);
+  return {st, why, ws, wd, g, h7, pr, cl};
+}
+
+/* ---------- Föhnindex: max(Bozen−Innsbruck, Innsbruck−München) ---------- */
+function foehnAt(h){
+  if (!refWx) return null;
+  const p = refWx.map(r=>r.hourly.pressure_msl[h]);
+  if (p.some(v=>v==null)) return null;
+  return Math.max(p[0]-p[1], p[1]-p[2]);
+}
+
+function hoursOfDay(d){
+  const [a,b] = $('win').value.split('-').map(Number);
+  const t = wx[0].hourly.time, out = [];
+  const day = dayKeys()[d];
+  t.forEach((x,i)=>{ if (x.slice(0,10)===day){ const hr=+x.slice(11,13); if(hr>=a&&hr<=b) out.push(i);} });
+  return out;
+}
+function dayKeys(){ return [...new Set(wx[0].hourly.time.map(x=>x.slice(0,10)))].slice(0,7); }
+
+function rateDay(s, i, d){
+  const hs = hoursOfDay(d);
+  const rs = hs.map(h=>({h, ...rateHour(s, wx[i], h, foehnAt(h))}));
+  if (s.lic==='B') return {st:'o', rs, best:null, why:['B-Lizenz erforderlich']};
+  const ng = rs.filter(r=>r.st==='g').length, ny = rs.filter(r=>r.st!=='r'&&r.st!=='o').length;
+  const st = ng>=2?'g':ny>=2?'y':'r';
+  const best = rs.find(r=>r.st==='g') || rs.find(r=>r.st==='y') || null;
+  const cnt = {}; rs.forEach(r=>r.why.forEach(w=>{const k=w.replace(/[\d.,]+.*$/,'').trim();cnt[k]=(cnt[k]||0)+1}));
+  const why = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);
+  return {st, rs, best, why};
+}
+
+/* ---------- Karte ---------- */
+const map = L.map('map',{zoomControl:true}).setView([47.70,12.70],9);
+const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'Karte © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), Daten © OpenStreetMap'}).addTo(map);
+const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Bild © Esri'});
+const overlays = {};
+let layerCtl;
+function buildLayers(){
+  if (layerCtl) map.removeControl(layerCtl);
+  Object.values(overlays).forEach(l=>map.removeLayer(l));
+  for (const k in overlays) delete overlays[k];
+  if (settings.aip){
+    overlays['Lufträume (openAIP)'] = L.tileLayer('https://{s}.api.tiles.openaip.net/api/data/openaip/{z}/{x}/{y}.png?apiKey='+encodeURIComponent(settings.aip),
+      {subdomains:'abc',maxZoom:14,minZoom:4,opacity:.9,attribution:'Luftraum © <a href="https://www.openaip.net">openAIP</a>'});
+    overlays['Lufträume (openAIP)'].addTo(map);
+  }
+  if (settings.cust){ overlays['Eigene Karte'] = L.tileLayer(settings.cust,{maxZoom:16,opacity:.85}); }
+  layerCtl = L.control.layers({'Topografisch (OpenTopoMap)':topo,'Straßenkarte (OSM)':osm,'Satellit (Esri)':sat}, overlays, {collapsed:true}).addTo(map);
+}
+buildLayers();
+L.circleMarker([HOME.lat,HOME.lon],{radius:6,color:'#fff',weight:2,fillColor:'#4fc1c6',fillOpacity:1}).addTo(map).bindTooltip('Traunstein');
+
+const COL = {g:'#2fbf71',y:'#f2c94c',r:'#e8452c',o:'#6b7392'};
+function icon(s, st){
+  const c = COL[st]||COL.o;
+  const wedges = s.dirs.filter((d,i,a)=>a.length<4||i<5).map(d=>`<path d="M20 20 L${20+18*Math.sin((d-14)*Math.PI/180)} ${20-18*Math.cos((d-14)*Math.PI/180)} L${20+18*Math.sin((d+14)*Math.PI/180)} ${20-18*Math.cos((d+14)*Math.PI/180)} Z" fill="${c}" fill-opacity=".55"/>`).join('');
+  const html = `<svg width="40" height="40" viewBox="0 0 40 40">${wedges}<circle cx="20" cy="20" r="8" fill="${c}" stroke="#0b1433" stroke-width="2.5"/>${s.ok?'':'<circle cx="20" cy="20" r="2.5" fill="#0b1433"/>'}</svg>`;
+  return L.divIcon({html, className:'mk', iconSize:[40,40], iconAnchor:[20,20], popupAnchor:[0,-12]});
+}
+const markers = {};
+let landLayer = L.layerGroup().addTo(map);
+
+/* ---------- Popup ---------- */
+function popupHtml(s, i){
+  const day = wx ? rateDay(s,i,dayIdx) : null;
+  const lv = levelFor(s.alt);
+  let tbl = '';
+  if (wx){
+    const keys = dayKeys(); const H = wx[i].hourly;
+    const hs = H.time.map((t,k)=>[t,k]).filter(([t])=>t.slice(0,10)===keys[dayIdx] && +t.slice(11,13)>=8 && +t.slice(11,13)<=17).map(x=>x[1]);
+    tbl = `<div class="tw"><table><tr><th></th><th>Uhr</th><th>Wind ${levelM[lv]}</th><th>Böen</th><th>3000 m</th><th>mm</th><th>Föhn</th></tr>`+
+      hs.map(h=>{const r=rateHour(s,wx[i],h,foehnAt(h)); const f=foehnAt(h);
+        return `<tr title="${esc(r.why.join(', ')||'passt')}"><td class="s ${r.st}"></td><td>${H.time[h].slice(11,16)}</td>
+        <td><span class="arrow" style="transform:rotate(${(r.wd??0)+180}deg)">↑</span> ${r.ws!=null?Math.round(r.ws):'–'} ${r.wd!=null?dirName(r.wd):''}</td>
+        <td>${r.g!=null?Math.round(r.g):'–'}</td><td>${r.h7!=null?Math.round(r.h7):'–'}</td><td>${r.pr!=null?r.pr.toFixed(1):'–'}</td><td>${f!=null?f.toFixed(1):'–'}</td></tr>`}).join('')+`</table></div>`;
+  }
+  const dirsTxt = s.dirs.map(dirName).filter((v,k,a)=>a.indexOf(v)===k).join(', ');
+  const lic = s.lic==='A'?'ohne B-Lizenz nutzbar (Recherche)':s.lic==='B'?'B-Lizenz erforderlich':'Lizenzauflage im Gelände-Gutachten prüfen';
+  const nav = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}`;
+  const burn = `https://burnair.cloud/?lat=${s.lat}&lng=${s.lon}&zoom=13`;
+  return `<div class="pp"><h4>${esc(s.name)}</h4>
+   <div class="meta">${esc(s.reg)} · ${s.alt} m · Start ${esc(dirsTxt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km Luftlinie · ${s.ok?'Quelle geprüft':'ungeprüft'}</div>
+   ${day?`<div class="info"><b>${{g:'Passt',y:'Grenzwertig',r:'Nicht fliegen',o:'Ausgeschlossen'}[day.st]}</b> im gewählten Zeitfenster${day.best&&day.st!=='r'?' – beste Stunde '+wx[i].hourly.time[day.best.h].slice(11,16)+' Uhr':''}${day.why.length?' · '+esc(day.why.join(', ')):''}</div>`:''}
+   ${s.warn?`<div class="warn">${esc(s.warn)}</div>`:''}
+   ${s.win?`<div class="${s.win.skiBan||(wx&&liftNote(s,dayKeys()[dayIdx]))?'warn':'info'}"><b>Winterbetrieb:</b> ${wx&&liftNote(s,dayKeys()[dayIdx])?'<b>'+esc(liftNote(s,dayKeys()[dayIdx]))+'.</b> ':''}${esc(s.win.lift||'')} ${esc(s.win.ski||'')}</div>`:''}
+   ${s.info?`<div class="info">${esc(s.info)}</div>`:''}
+   <div class="meta">Zugang: ${esc(s.access||'–')} · ${esc(lic)}</div>
+   ${wx?`<div class="meta" style="margin:6px 0 2px">Windprofil über dem Startplatz (Mittel ${esc($('win').value)} Uhr), markiert = Starthöhe:</div>${profileHtml(wx[i].hourly, hoursOfDay(dayIdx), bandOf(s.alt))}`:''}
+   ${tbl}
+   <div class="links"><a href="${nav}" target="_blank" rel="noopener">Route</a><a href="${burn}" target="_blank" rel="noopener">burnair</a>
+   <a href="https://www.dhv.de/piloteninfos/gelaende-luftraum-natur/fluggelaende/gelaendedaten/" target="_blank" rel="noopener">DHV-Gelände</a>
+   ${(s.links||[]).map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</div>
+   <details style="margin-top:8px"><summary>Startrichtungen korrigieren</summary>
+     <div class="dirs">${DIRN.map((n,k)=>`<label><input type="checkbox" data-d="${k*45}" ${s.dirs.some(d=>angDiff(d,k*45)<=22)?'checked':''}>${n}</label>`).join('')}</div>
+     <label style="font-size:13px;color:var(--mute)">Höhe (m) <input type="number" data-alt value="${s.alt}" style="width:90px;background:var(--navy2);border:1px solid var(--line);border-radius:6px;padding:4px"></label>
+     <div style="margin-top:6px;display:flex;gap:6px"><button type="button" data-save="${esc(s.id)}">Übernehmen</button>${s.src==='user'||s.src==='pge'?`<button type="button" data-del="${esc(s.id)}">Löschen</button>`:''}</div>
+   </details></div>`;
+}
+
+map.on('popupopen', e => {
+  const el = e.popup.getElement();
+  const sv = el.querySelector('[data-save]');
+  if (sv) sv.onclick = () => {
+    const id = sv.dataset.save;
+    const dirs = [...el.querySelectorAll('[data-d]:checked')].map(x=>+x.dataset.d);
+    const alt = +el.querySelector('[data-alt]').value || undefined;
+    if (!dirs.length) return;
+    overrides[id] = Object.assign({}, overrides[id], {dirs, alt, ok:true});
+    LS.set('overrides', overrides); buildSites(); render(); openSite(id);
+  };
+  const dl = el.querySelector('[data-del]');
+  if (dl) dl.onclick = () => { extra = extra.filter(s=>s.id!==dl.dataset.del); LS.set('extra',extra); buildSites(); map.closePopup(); render(); };
+});
+
+function openSite(id){
+  const m = markers[id]; if (!m) return;
+  map.setView(m.getLatLng(), Math.max(map.getZoom(), 12));
+  m.openPopup();
+}
+
+/* ---------- Darstellung ---------- */
+function renderDays(){
+  const keys = wx ? dayKeys() : [];
+  $('days').innerHTML = keys.map((k,d)=>{
+    const dt = new Date(k+'T12:00:00');
+    const rs = sites.map((s,i)=>s.lic==='B'?'o':rateDay(s,i,d).st);
+    const best = rs.includes('g')?'g':rs.includes('y')?'y':'r';
+    return `<button class="day" data-d="${d}" aria-pressed="${d===dayIdx}"><b><i class="${best}"></i>${dt.toLocaleDateString('de-DE',{weekday:'short'})}</b><span>${dt.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}</span></button>`;
+  }).join('');
+}
+
+function render(){
+  Object.values(markers).forEach(m=>map.removeLayer(m));
+  landLayer.clearLayers();
+  for (const k in markers) delete markers[k];
+  const rated = sites.map((s,i)=>({s,i,day: wx?rateDay(s,i,dayIdx):{st:'o',why:[],best:null}}));
+  rated.forEach(({s,i,day})=>{
+    const m = L.marker([s.lat,s.lon],{icon:icon(s,day.st),title:s.name,riseOnHover:true}).addTo(map);
+    m.bindPopup(()=>popupHtml(s,i),{maxWidth:460});
+    markers[s.id] = m;
+    if (s.land) L.circleMarker([s.land[0],s.land[1]],{radius:4,color:'#4fc1c6',weight:2,fillOpacity:0}).addTo(landLayer).bindTooltip(s.land[2]);
+  });
+  if (!wx){ $('list').innerHTML=''; return; }
+  renderDays();
+  /* Föhn-Banner */
+  const hs = hoursOfDay(dayIdx), fs = hs.map(foehnAt).filter(v=>v!=null);
+  const fmax = fs.length?Math.max(...fs):null, L0 = lim();
+  const fst = fmax==null?'o':fmax<L0.f?'g':fmax<L0.f*2?'y':'r';
+  const ftxt = {g:'Kein Föhnsignal',y:'Föhnig – Vorsicht',r:'Föhn – nicht fliegen',o:'Föhnindex nicht verfügbar'}[fst];
+  const pos = fmax==null?0:Math.max(0,Math.min(100,fmax/(L0.f*2.5)*100));
+  $('foehn').innerHTML = `<h2><span class="dot ${fst}" style="display:inline-block;vertical-align:-1px;margin-right:6px"></span>${ftxt}</h2>
+    <p>Max. Druckdifferenz Süd–Nord im Zeitfenster: <b>${fmax!=null?fmax.toFixed(1)+' hPa':'–'}</b> (Bozen–Innsbruck bzw. Innsbruck–München, Modell). Ab ca. ${L0.f} hPa föhnig, ab ${L0.f*2} hPa Föhn.</p>
+    <div class="scale"><i style="left:calc(${pos}% - 2px)"></i></div>`;
+  /* KPIs */
+  const cnt = {g:0,y:0,r:0}; rated.forEach(r=>{if(cnt[r.day.st]!=null)cnt[r.day.st]++});
+  const h7 = hs.map(h=>wx[0].hourly.wind_speed_700hPa[h]).filter(v=>v!=null);
+  const h7max = h7.length?Math.round(Math.max(...h7)):'–';
+  $('kpis').innerHTML = `<div class="kpi"><b style="color:var(--go)">${cnt.g}</b><span>passen</span></div><div class="kpi"><b style="color:var(--warn)">${cnt.y}</b><span>grenzwertig</span></div><div class="kpi"><b>${h7max}</b><span>km/h Höhenwind 3000 m (Ruhpolding)</span></div>`;
+  /* Windprofil (Referenz: Startplatz nahe Ruhpolding bzw. erster Eintrag) */
+  const ri = Math.max(0, sites.findIndex(s=>s.id==='unternberg'));
+  $('profile').innerHTML = profileHtml(wx[ri].hourly, hs) +
+    `<p>Grün = unter deinem Grenzwert für Starthöhe (3000 m: Höhenwind-Grenze). Steigt der Wind nach oben stark an, eher tiefere Startplätze wählen und nicht hoch aufdrehen.</p>`;
+  /* Liste gruppiert nach Höhenstufe, absteigend 3000 → 1000 m */
+  const card = ({s,i,day})=>{
+    const bt = day.best && day.st!=='r' ? 'ab '+wx[i].hourly.time[day.best.h].slice(11,16) : '';
+    const sub = day.st==='o' ? 'B-Lizenz erforderlich' : day.why.length ? day.why.join(' · ') : 'Wind, Richtung und Föhn im Rahmen';
+    const ln = liftNote(s, dayKeys()[dayIdx]);
+    const wtag = ln ? `<span class="tag w">${esc(ln)}</span>` : s.win&&s.win.skiBan ? `<span class="tag w">${esc(s.win.skiTag||'Kein Start bei Skibetrieb')}</span>` : '';
+    return `<button class="site" data-id="${esc(s.id)}"><span class="dot ${day.st}"></span><b>${esc(s.name)}</b><em>${esc(bt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</em><small>${esc(s.reg)} · ${s.alt} m · Start ${esc(s.dirs.map(dirName).filter((v,k,a)=>a.indexOf(v)===k).join('/'))}${s.ok?'':' · ungeprüft'} — ${esc(sub)}${wtag}</small></button>`;
+  };
+  rated.sort((a,b)=>RANK[a.day.st]-RANK[b.day.st] || km(HOME.lat,HOME.lon,a.s.lat,a.s.lon)-km(HOME.lat,HOME.lon,b.s.lat,b.s.lon));
+  $('list').innerHTML = BANDS.map(b=>{
+    const grp = rated.filter(r=>bandOf(r.s.alt)===b.m);
+    const a = avgWind(wx[ri].hourly, b.lv, hs);
+    const head = `<h3>${bandName[b.m]}${a?` · Wind ${Math.round(a.ws)} km/h ${dirName(a.wd)}`:''}</h3>`;
+    return head + (grp.length ? grp.map(card).join('') : '<p class="note" style="margin:0 0 8px">Kein Startplatz in dieser Höhenstufe hinterlegt – über „Einstellungen → Startplätze laden“ ergänzen.</p>');
+  }).join('');
+}
+
+/* ---------- Wetter laden (Open-Meteo, kostenlos, ohne Schlüssel) ---------- */
+async function load(){
+  $('status').textContent = 'Lade Wetterdaten …';
+  const pts = sites.concat(REF.map(r=>({lat:r.lat,lon:r.lon,alt:null})));
+  const q = new URLSearchParams({
+    latitude: pts.map(p=>p.lat.toFixed(4)).join(','),
+    longitude: pts.map(p=>p.lon.toFixed(4)).join(','),
+    hourly: HOURLY.join(','), timezone:'Europe/Berlin', forecast_days:'7', wind_speed_unit:'kmh'
+  });
+  try{
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?'+q);
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    let data = await r.json(); if (!Array.isArray(data)) data=[data];
+    wx = data.slice(0, sites.length); refWx = data.slice(sites.length);
+    const now = new Date();
+    $('status').textContent = 'Prognose geladen '+now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr · Open-Meteo';
+    if (dayIdx >= dayKeys().length) dayIdx = 0;
+    render();
+  }catch(e){
+    $('status').textContent = 'Wetterdaten konnten nicht geladen werden ('+e.message+'). Internetverbindung prüfen und „Aktualisieren“ drücken.';
+    render();
+  }
+}
+
+/* ---------- Ereignisse ---------- */
+$('days').addEventListener('click', e=>{const b=e.target.closest('.day'); if(!b) return; dayIdx=+b.dataset.d; LS.set('day',dayIdx); render();});
+function setView(v){ document.body.dataset.view=v; $('tMap').setAttribute('aria-pressed',v==='map'); $('tList').setAttribute('aria-pressed',v==='list'); if(v==='map') setTimeout(()=>map.invalidateSize(),50); }
+$('tMap').addEventListener('click', ()=>setView('map'));
+$('tList').addEventListener('click', ()=>setView('list'));
+setView('map');
+$('list').addEventListener('click', e=>{const b=e.target.closest('.site'); if(!b) return; setView('map'); setTimeout(()=>openSite(b.dataset.id),80);});
+$('win').addEventListener('change', ()=>{LS.set('win',$('win').value); render();});
+$('prof').addEventListener('change', ()=>{LS.set('prof',$('prof').value); render();});
+$('reload').addEventListener('click', load);
+$('win').value = LS.get('win','11-15'); $('prof').value = LS.get('prof','ein');
+
+const dlg = $('set');
+$('openSet').addEventListener('click', ()=>{
+  $('aipKey').value = settings.aip||''; $('custUrl').value = settings.cust||'';
+  $('maxW').value = settings.w||''; $('maxG').value = settings.g||''; $('maxH').value = settings.h||''; $('maxF').value = settings.f||'';
+  $('pgeMsg').textContent=''; dlg.showModal();
+});
+dlg.addEventListener('close', ()=>{
+  if (dlg.returnValue!=='save') return;
+  settings = {aip:$('aipKey').value.trim(), cust:$('custUrl').value.trim(), w:$('maxW').value, g:$('maxG').value, h:$('maxH').value, f:$('maxF').value};
+  LS.set('settings', settings); buildLayers(); render();
+});
+$('resetSites').addEventListener('click', ()=>{ overrides={}; LS.set('overrides',overrides); buildSites(); render(); $('pgeMsg').textContent='Änderungen an Startplätzen zurückgesetzt.'; });
+
+/* Startplatz per Klick */
+let addMode = false;
+$('addMode').addEventListener('click', ()=>{ addMode=true; dlg.close(); $('status').textContent='Klicke in die Karte, wo der neue Startplatz liegt …'; });
+map.on('click', e=>{
+  if (!addMode) return; addMode=false;
+  const name = prompt('Name des Startplatzes:'); if (!name) { $('status').textContent=''; return; }
+  const alt = +prompt('Starthöhe in m:', '1400') || 1400;
+  const d = (prompt('Startrichtungen (z. B. N,NW):','N')||'N').toUpperCase().split(/[ ,;\/]+/).map(x=>DIRN.indexOf(x.replace('E','O'))).filter(k=>k>=0).map(k=>k*45);
+  const s = {id:'u'+Date.now(), name, reg:'eigener Eintrag', lat:e.latlng.lat, lon:e.latlng.lng, alt, dirs:d.length?d:[0], lic:'?', ok:false, src:'user', access:'', links:[]};
+  extra.push(s); LS.set('extra',extra); buildSites(); load();
+});
+
+/* paragliding.earth importieren */
+$('pge').addEventListener('click', async ()=>{
+  const c = map.getCenter(), b = map.getBounds();
+  const dist = Math.min(80, Math.max(10, km(b.getSouth(),b.getWest(),b.getNorth(),b.getEast())/2));
+  $('pgeMsg').textContent = 'Lade …';
+  try{
+    const r = await fetch(`https://www.paragliding.earth/api/geojson/getAroundLatLngSites.php?lat=${c.lat.toFixed(4)}&lng=${c.lng.toFixed(4)}&distance=${Math.round(dist)}&limit=60`);
+    const j = await r.json();
+    let n = 0;
+    (j.features||[]).forEach(f=>{
+      const p = f.properties||{}, [lon,lat] = f.geometry.coordinates;
+      if (p.paragliding==='0' || p.paragliding===0) return;
+      const id = 'pge'+(p.pge_site_id||p.id||(lat.toFixed(4)+lon.toFixed(4)));
+      if (sites.some(s=>s.id===id || km(s.lat,s.lon,lat,lon)<0.3)) return;
+      const o = p.orientations||{}, dirs = [];
+      DIRN.forEach((nm,k)=>{ const en=['N','NE','E','SE','S','SW','W','NW'][k]; if (+o[en]>0) dirs.push(k*45); });
+      if (!dirs.length) return;
+      extra.push({id, name:String(p.name||'Startplatz'), reg:'paragliding.earth · ungeprüft', lat, lon, alt:+p.takeoff_altitude||1000, dirs, lic:'?', ok:false, src:'pge', access:'', links:[['paragliding.earth','https://www.paragliding.earth/?site='+(p.pge_site_id||'')]]});
+      n++;
+    });
+    LS.set('extra',extra); buildSites();
+    $('pgeMsg').textContent = n+' neue Startplätze übernommen.'; load();
+  }catch(e){
+    $('pgeMsg').innerHTML = 'Abruf nicht möglich ('+esc(e.message)+'). Die Datenbank erlaubt evtl. keinen direkten Zugriff aus dem Browser – Startplätze dann per Klick hinzufügen.';
+  }
+});
+
+dayIdx = 0;
+render();
+load();
+}
+</script>
+<script>if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+<script>
+{
+ const b=document.getElementById('installBtn'); let ev=null;
+ const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+ const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+ addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); ev=e; if(!standalone) b.hidden=false; });
+ if (ios && !standalone && location.protocol==='https:') b.hidden=false;
+ b.addEventListener('click', async ()=>{
+   if (ev){ ev.prompt(); await ev.userChoice; ev=null; b.hidden=true; return; }
+   const d=document.createElement('dialog'); d.innerHTML='<form class="dlg" method="dialog"><h2>Auf dem iPhone/iPad installieren</h2><ol style="line-height:1.7;padding-left:20px"><li>Diese Seite in <b>Safari</b> öffnen.</li><li>Unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil nach oben).</li><li><b>„Zum Home-Bildschirm“</b> wählen und <b>Hinzufügen</b> tippen.</li></ol><p class="hint">Danach startet Flugcheck wie eine App mit eigenem Symbol und ohne Browserleiste.</p><p class="hint">Alternativ: <a href="Flugcheck-iOS.mobileconfig">Installationsprofil laden</a>, dann in den Einstellungen unter „Profil geladen“ installieren.</p><div class="row"><button class="btn pri">Verstanden</button></div></form>';
+   document.body.appendChild(d); d.showModal(); d.addEventListener('close',()=>d.remove());
+ });
+ addEventListener('appinstalled', ()=>{ b.hidden=true; });
+}
+</script>
+</body>
+</html>

@@ -33,3 +33,9 @@ cd android && ./gradlew assembleDebug
 - Kein Ersatz für ein zugelassenes Fluginstrument. Keine Lufträume, keine Wegpunkte, kein Live-Tracking.
 - Bei gesperrtem Bildschirm pausiert die App; deshalb bleibt der Bildschirm an.
 - Bluetooth-Vario-Sensoren gehen nur in der Web-Version (Chrome), nicht in der App.
+
+## Flugcheck Chiemgau (Web-App)
+Im Ordner `flugcheck/` liegt eine zweite, eigenständige Web-App: Karte der Gleitschirm-Startplätze im Chiemgau und Umgebung mit Windprognose (Open-Meteo), Höhenprofil 1000–3000 m, Föhn-Indikator und Hinweisen zum Winterbetrieb.
+Aufruf: https://pitch-blip.github.io/thermik-vario/flugcheck/ (GitHub Pages muss aktiviert sein).
+Installieren: Chrome/Edge → „App installieren“; iPhone → Safari → Teilen → „Zum Home-Bildschirm“ oder `flugcheck/Flugcheck-iOS.mobileconfig` öffnen.
+Hinweis: Die Ampel ist eine Modellprognose und ersetzt nicht die Beurteilung am Startplatz.
