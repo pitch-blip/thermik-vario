@@ -104,6 +104,12 @@ b.alt{color:#eef1fb;font-weight:800}
 #sheetBody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 16px calc(84px + env(safe-area-inset-bottom))}
 #sheetBody .pp{font-size:15px}
 .chips{grid-column:2/4;display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.hrs{grid-column:1/4;display:flex;gap:4px;align-items:stretch;overflow-x:auto;margin-top:6px;padding-bottom:2px;scrollbar-width:thin}
+.hrs .rose{flex:none;margin-right:2px}
+.hc{flex:none;min-width:44px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 4px;border-radius:8px;background:#0b1433;border-top:3px solid #6b7392;font-size:11px;line-height:1.2}
+.hc.g{border-top-color:#2fbf71}.hc.y{border-top-color:#f2c94c}.hc.r{border-top-color:#e8452c}
+.hc i{font-style:normal;color:var(--mute)}.hc b{font-weight:700;white-space:nowrap}.hc em{font-style:normal;font-weight:800;font-size:13px}.hc u{text-decoration:none;color:var(--mute)}
+.roseBox{display:flex;gap:12px;align-items:center;margin:8px 0}.roseBox p{margin:0;font-size:12px;color:var(--mute);line-height:1.45}
 .lc{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#0b1433}
 .lc.g{background:#2fbf71}.lc.y{background:#f2c94c}.lc.r{background:#e8452c;color:#fff}.lc.o{background:#6b7392;color:#fff}
 .mk.fly .pulse{position:absolute;left:4px;top:4px;width:32px;height:32px;border-radius:50%;background:#2fbf71;animation:pulse 1.4s ease-out infinite;pointer-events:none}
@@ -500,6 +506,48 @@ function windAt(H, h, alt){
 }
 const bandOf = alt => alt>=2750?3000:alt>=2250?2500:alt>=1750?2000:alt>=1250?1500:1000;
 const bandName = {3000:'Startplätze um 3000 m (2750–3250 m)',2500:'Startplätze um 2500 m (2250–2750 m)',2000:'Startplätze um 2000 m (1750–2250 m)',1500:'Startplätze um 1500 m (1250–1750 m)',1000:'Startplätze um 1000 m und tiefer (unter 1250 m)'};
+/* Böen auf Starthöhe (Schätzung): Modell-Böenfaktor (Böe/Mittelwind 10 m) auf den Wind in Starthöhe übertragen */
+function gustAt(H, h, ws){
+  const w10 = H.wind_speed_10m[h], g10 = H.wind_gusts_10m[h];
+  if (g10==null) return null; if (ws==null) return g10;
+  const f = Math.min(2.5, Math.max(1.2, g10/Math.max(w10||0, 5)));
+  return Math.max(g10, ws*f);
+}
+/* Windrose: Ring = Eignung je Richtung für diesen Startplatz, Pfeile = erwarteter Wind je Stunde */
+function windRose(s, i, size, opt){
+  opt = opt||{};
+  const R = size/2, ro = R-2, ri = R*(opt.mini?0.62:0.70), r0 = R*0.16, sv = v=>v.toFixed(1);
+  const P = (deg, r) => [R + r*Math.sin(deg*Math.PI/180), R - r*Math.cos(deg*Math.PI/180)];
+  const dirs = s.dirs; let o = '';
+  for (let k=0;k<16;k++){
+    const c = k*22.5, dd = Math.min(...dirs.map(d=>angDiff(d,c)));
+    const col = dd<=45?'#2fbf71':dd<=67.5?'#f2c94c':dd>112.5?'#e8452c':'#6b7392';
+    const op = dd<=67.5?.9:dd>112.5?.45:.35;
+    const a=P(c-11.25,ro), b=P(c+11.25,ro), d=P(c+11.25,ri), e=P(c-11.25,ri);
+    o += `<path d="M${sv(a[0])} ${sv(a[1])} A${ro} ${ro} 0 0 1 ${sv(b[0])} ${sv(b[1])} L${sv(d[0])} ${sv(d[1])} A${ri} ${ri} 0 0 0 ${sv(e[0])} ${sv(e[1])}Z" fill="${col}" fill-opacity="${op}" stroke="#0b1433" stroke-width="1"/>`;
+  }
+  o += `<circle cx="${R}" cy="${R}" r="${sv(ri)}" fill="#0b1433" stroke="#26325e"/>`;
+  if (!opt.mini) ['N','O','S','W'].forEach((n,k)=>{const q=P(k*90,(ro+ri)/2);o+=`<text x="${sv(q[0])}" y="${sv(q[1]+3.5)}" text-anchor="middle" font-size="10" font-weight="800" fill="#0b1433">${n}</text>`;});
+  let avg = null;
+  o += `<circle cx="${R}" cy="${R}" r="${sv(r0)}" fill="#141f47" stroke="#26325e"/>`;
+  if (wx && s.lic!=='B'){
+    const hs = hoursOfDay(dayIdx), H = wx[i].hourly, day = rateDay(s,i,dayIdx);
+    day.rs.forEach(r=>{ if (r.ws==null||r.wd==null) return;
+      const len = Math.max(6, Math.min(ri-r0-4, (ri-r0-4)*r.ws/35)), a = P(r.wd, ri-1), b = P(r.wd, ri-1-len);
+      o += `<line x1="${sv(a[0])}" y1="${sv(a[1])}" x2="${sv(b[0])}" y2="${sv(b[1])}" stroke="${COL[r.st]}" stroke-width="${opt.mini?1.6:2.2}" stroke-linecap="round" opacity=".9"/>`;
+    });
+    avg = avgWind(H, levelFor(s.alt), hs);
+    if (avg){ const tip=P(avg.wd, r0+1), l=P(avg.wd+(opt.mini?40:28), r0+(opt.mini?7:11)), m=P(avg.wd-(opt.mini?40:28), r0+(opt.mini?7:11));
+      o += `<path d="M${sv(tip[0])} ${sv(tip[1])} L${sv(l[0])} ${sv(l[1])} L${sv(m[0])} ${sv(m[1])}Z" fill="#eef1fb"/>`; }
+  }
+  if (avg && !opt.mini) o += `<text x="${R}" y="${R+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#eef1fb">${Math.round(avg.ws)}</text>`;
+  return `<svg class="rose" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Windrose ${esc(s.name)}">${o}</svg>`;
+}
+function hourStrip(s, i){
+  if (!wx || s.lic==='B') return '';
+  const H = wx[i].hourly, day = rateDay(s,i,dayIdx);
+  return `<span class="hrs">${windRose(s,i,54,{mini:true})}${day.rs.map(r=>`<span class="hc ${r.st}" title="${esc(r.why.join(', ')||'passt')}"><i>${H.time[r.h].slice(11,13)}</i><b><span class="arrow" style="transform:rotate(${(r.wd??0)+180}deg)">↑</span>${r.wd!=null?dir16(r.wd):''}</b><em>${r.ws!=null?Math.round(r.ws):'–'}</em><u>${r.g!=null?'Bö '+Math.round(r.g):''}</u></span>`).join('')}</span>`;
+}
 /* Mittelwert Wind (Vektor) über Stunden */
 function avgWind(H, lv, hs){
   let u=0,v=0,s=0,n=0;
@@ -551,7 +599,7 @@ function rateHour(s, w, h, foehn, dirs){
   if (s.lic==='B') return {st:'o', why:['B-Lizenz erforderlich']};
   const L = lim(), lv = levelFor(s.alt), H = w.hourly;
   const wa = windAt(H, h, s.alt), ws = wa.ws, wd = wa.wd;
-  const g = H.wind_gusts_10m[h], h7 = H.wind_speed_700hPa[h], pr = H.precipitation[h], cl = H.cloud_cover_low[h];
+  const g = gustAt(H, h, ws), h7 = H.wind_speed_700hPa[h], pr = H.precipitation[h], cl = H.cloud_cover_low[h];
   if (ws==null) return {st:'o', why:['keine Daten']};
   const why = []; let st = 'g';
   const dd = Math.min(...(dirs||s.dirs).map(d=>angDiff(d,wd)));
@@ -718,11 +766,11 @@ function popupHtml(s, i){
   if (wx){
     const keys = dayKeys(); const H = wx[i].hourly;
     const hs = H.time.map((t,k)=>[t,k]).filter(([t])=>t.slice(0,10)===keys[dayIdx] && +t.slice(11,13)>=8 && +t.slice(11,13)<=17).map(x=>x[1]);
-    tbl = `<div class="tw"><table><tr><th></th><th>Uhr</th><th>Wind ${s.alt} m</th><th>Böen</th><th>3000 m</th><th>mm</th><th>Föhn</th></tr>`+
+    tbl = `<div class="tw"><table><tr><th></th><th>Uhr</th><th>Wind ${s.alt} m</th><th>Böen ≈</th><th>3000 m</th><th>mm</th><th>Föhn</th></tr>`+
       hs.map(h=>{const r=rateHour(s,wx[i],h,foehnAt(h)); const f=foehnAt(h);
         return `<tr title="${esc(r.why.join(', ')||'passt')}"><td class="s ${r.st}"></td><td>${H.time[h].slice(11,16)}</td>
         <td><span class="arrow" style="transform:rotate(${(r.wd??0)+180}deg)">↑</span> ${r.ws!=null?Math.round(r.ws):'–'} ${r.wd!=null?dirName(r.wd):''}</td>
-        <td>${r.g!=null?Math.round(r.g):'–'}</td><td>${r.h7!=null?Math.round(r.h7):'–'}</td><td>${r.pr!=null?r.pr.toFixed(1):'–'}</td><td>${f!=null?f.toFixed(1):'–'}</td></tr>`}).join('')+`</table></div>`;
+        <td>${r.g!=null?Math.round(r.g):'–'}</td><td>${r.h7!=null?Math.round(r.h7):'–'}</td><td>${r.pr!=null?r.pr.toFixed(1):'–'}</td><td>${f!=null?f.toFixed(1):'–'}</td></tr>`}).join('')+`</table></div><div class="meta">Böen ≈ auf Starthöhe geschätzt: Böenfaktor des Modells (Böe/Mittelwind am Boden) auf den Wind in Starthöhe übertragen.</div>`;
   }
   const dirsTxt = s.dirs.map(dirName).filter((v,k,a)=>a.indexOf(v)===k).join(', ');
   const lic = s.lic==='A'?'ohne B-Lizenz nutzbar (Recherche)':s.lic==='B'?'B-Lizenz erforderlich':'Lizenzauflage im Gelände-Gutachten prüfen';
@@ -730,6 +778,7 @@ function popupHtml(s, i){
   const burn = `https://burnair.cloud/?lat=${s.lat}&lng=${s.lon}&zoom=13`;
   return `<div class="pp"><h4>${esc(s.name)}</h4>
    <div class="facts"><div><b>${s.alt} m</b><span>Starthöhe NN</span></div><div><b>${esc(launchesOf(s).map(l=>l.name).join(' / '))}</b><span>Startrichtung</span></div><div><b>${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</b><span>ab Traunstein</span></div></div>
+   <div class="roseBox">${windRose(s,i,150)}<p><b style="color:var(--ink)">Windrose ${esc(s.name)}</b><br>Ring: grün = passende Startrichtung, gelb = schräg, rot = Lee/Rückenwind.<br>Pfeile: erwarteter Wind je Stunde (${esc($('win').value)} Uhr) auf ${s.alt} m, Länge = Stärke, Farbe = Bewertung; weiß = Mittel${wx?'':' (lädt …)'}.</p></div>
    <div class="meta">${esc(s.reg)} · ${s.src?'Daten: '+esc(s.src):(s.ok?'Quelle geprüft':'<b style="color:#f2c94c">Startrichtung ungeprüft – im DHV-Verzeichnis prüfen</b>')}</div>
    ${wx&&day&&day.best&&day.best.ws!=null?`<div class="info"><b>Wind auf Starthöhe ${s.alt} m ab ${wx[i].hourly.time[day.best.h].slice(11,16)} Uhr:</b> ${Math.round(day.best.ws)} km/h aus ${dir16(day.best.wd)} · Böen ${Math.round(day.best.g)} km/h · Höhenwind 3000 m ${Math.round(day.best.h7)} km/h</div>`:''}
    ${day?`<div class="info"><b>${{g:'Passt',y:'Grenzwertig',r:'Nicht fliegen',o:'Ausgeschlossen'}[day.st]}</b> im gewählten Zeitfenster${day.best&&day.st!=='r'?' – beste Stunde '+wx[i].hourly.time[day.best.h].slice(11,16)+' Uhr':''}${day.why.length?' · '+esc(day.why.join(', ')):''}</div>`:''}
@@ -848,7 +897,7 @@ function render(){
     const ln = liftNote(s, dayKeys()[dayIdx]);
     const chips = s.lic==='B' ? '' : launchesOf(s).map(l=>`<span class="lc ${rateDay(s,i,dayIdx,l.set).st}">${esc(l.name||dirName(l.dir))}</span>`).join('');
     const wtag = ln ? `<span class="tag w">${esc(ln)}</span>` : s.win&&s.win.skiBan ? `<span class="tag w">${esc(s.win.skiTag||'Kein Start bei Skibetrieb')}</span>` : '';
-    return `<button class="site${day.st==='g'?' flysite':''}" data-id="${esc(s.id)}"><span class="dot ${day.st}${day.st==='g'?' blink':''}"></span><b>${esc(s.name)}</b><em>${esc(bt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</em><small><b class="alt">Start ${s.alt} m</b> · ${esc(launchesOf(s).map(l=>l.name).join('/'))} · ${esc(s.reg)}${s.ok?'':' · <span style="color:#f2c94c">ungeprüft</span>'}${day.best&&day.best.ws!=null?' · Wind Starthöhe '+Math.round(day.best.ws)+' km/h '+dir16(day.best.wd):''} — ${esc(sub)}${wtag}</small>${chips?`<span class="chips">${chips}</span>`:''}</button>`;
+    return `<button class="site${day.st==='g'?' flysite':''}" data-id="${esc(s.id)}"><span class="dot ${day.st}${day.st==='g'?' blink':''}"></span><b>${esc(s.name)}</b><em>${esc(bt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</em><small><b class="alt">Start ${s.alt} m</b> · ${esc(launchesOf(s).map(l=>l.name).join('/'))} · ${esc(s.reg)}${s.ok?'':' · <span style="color:#f2c94c">ungeprüft</span>'}${day.best&&day.best.ws!=null?' · Wind Starthöhe '+Math.round(day.best.ws)+' km/h '+dir16(day.best.wd):''} — ${esc(sub)}${wtag}</small>${chips?`<span class="chips">${chips}</span>`:''}${hourStrip(s,i)}</button>`;
   };
   rated.sort((a,b)=>RANK[a.day.st]-RANK[b.day.st] || km(HOME.lat,HOME.lon,a.s.lat,a.s.lon)-km(HOME.lat,HOME.lon,b.s.lat,b.s.lon));
   $('list').innerHTML = BANDS.map(b=>{
