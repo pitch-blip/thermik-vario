@@ -151,7 +151,7 @@ path.corr-fly{animation:cblink 1.6s ease-in-out infinite}
 .lyr summary::after{content:" ▾";color:#9aa6cf}
 .lyr[open] summary::after{content:" ▴"}
 .lyr label{display:flex;align-items:center;gap:8px;padding:7px 12px;min-height:30px;cursor:pointer;border-top:1px solid #26325e}
-.lyr input{width:18px;height:18px;accent-color:#4fc1c6;margin:0}
+.lyr input{flex:none;width:18px;height:18px;accent-color:#4fc1c6;margin:0}
 .lyr i{width:14px;height:10px;border-radius:2px;flex:none}
 .lyr small{display:block;padding:6px 12px 9px;color:#9aa6cf;font-size:11px;line-height:1.35;border-top:1px solid #26325e}
 .leaflet-tooltip.volt{background:#0b1433;color:#eef1fb;border:1px solid #4fc1c6;border-radius:6px;font:600 11px "Red Hat Text",sans-serif}
@@ -1142,8 +1142,8 @@ function drawTherm(s, i){
 
 function updLayerCounts(){
   const n = { therm: thermLayer.getLayers().length/3, lee: leeLayer.getLayers().length, land: landLyr.getLayers().length, corr: corrLayer.getLayers().length };
-  const txt = { therm: !wx ? '' : n.therm ? Math.round(n.therm)+' Bereiche' : 'am gewählten Tag keine nutzbare',
-                lee: !wx ? '' : n.lee ? n.lee+' Zonen' : 'kein Wind ≥ 8 km/h' };
+  const txt = { therm: !wx ? '' : n.therm ? Math.round(n.therm)+(Math.round(n.therm)===1?' Bereich':' Bereiche') : 'am gewählten Tag keine nutzbare',
+                lee: !wx ? '' : n.lee ? n.lee+(n.lee===1?' Zone':' Zonen') : 'kein Wind ≥ 8 km/h' };
   document.querySelectorAll('.lyr em[data-cnt]').forEach(e=>{ e.textContent = txt[e.dataset.cnt]||''; });
 }
 /* ---------- Startplatz-Diagramm (Stunden × Höhen) ---------- */
