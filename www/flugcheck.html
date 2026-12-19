@@ -119,6 +119,15 @@ table.lc small{font-weight:500;font-size:9.5px}
 .hc{flex:none;min-width:44px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 4px;border-radius:8px;background:#0b1433;border-top:3px solid #6b7392;font-size:11px;line-height:1.2}
 .hc.g{border-top-color:#2fbf71}.hc.y{border-top-color:#f2c94c}.hc.r{border-top-color:#e8452c}
 .hc i{font-style:normal;color:var(--mute)}.hc b{font-weight:700;white-space:nowrap}.hc em{font-style:normal;font-weight:800;font-size:13px}.hc u{text-decoration:none;color:var(--mute)}
+#roseDlg{max-width:440px;width:calc(100% - 20px);background:#0b1433;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 14px 18px;max-height:92vh;overflow:auto}
+#roseDlg::backdrop{background:rgba(3,8,25,.7)}
+#roseDlg .x{position:sticky;top:0;float:right;background:#141f47;border:1px solid var(--line);color:var(--ink);border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer}
+#roseDlg h3{margin:0 0 4px;font:800 18px "Red Hat Display"}#roseDlg .sub{margin:0 0 6px;color:var(--mute);font-size:12.5px}
+.roseBig{display:flex;justify-content:center;margin:4px 0 8px}.roseBig .rose{max-width:100%;height:auto}
+table.rt{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}table.rt th{text-align:left;color:var(--mute);font-weight:600;font-size:11.5px;padding:3px 4px}table.rt td{padding:4px;border-top:1px solid #1d2850}
+.howto{background:#101a3d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.5}.howto p{margin:6px 0 0}
+.howto .k{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 6px;vertical-align:-1px}.howto .k.g{background:#2fbf71}.howto .k.y{background:#f2c94c}.howto .k.r{background:#e8452c}
+svg.rose[data-sid]{cursor:zoom-in}
 .roseBox{display:flex;gap:12px;align-items:center;margin:8px 0}.roseBox p{margin:0;font-size:12px;color:var(--mute);line-height:1.45}
 .lc{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#0b1433}
 .lc.g{background:#2fbf71}.lc.y{background:#f2c94c}.lc.r{background:#e8452c;color:#fff}.lc.o{background:#6b7392;color:#fff}
@@ -217,6 +226,7 @@ dialog::backdrop{background:rgba(3,6,20,.6)}
 .arrow{display:inline-block}
 .mk{background:none;border:0}
 </style>
+<dialog id="roseDlg"><button class="x" onclick="this.closest('dialog').close()" aria-label="Schließen">✕</button><div id="roseBody"></div></dialog>
 <dialog id="set">
   <form class="dlg" id="setForm" method="dialog">
     <h2>Einstellungen</h2>
@@ -280,12 +290,12 @@ const BASE_SITES = [
   src:'DHV', info:'DHV-Zulassung: 1310 m NN, Startrichtung 45° (NO), geeignet für A-Schein, B-Schein, Doppelsitzer, Ausbildung. Landung nur auf den Landeplätzen des DCB Ruhpolding. Oberhalb liegt ein weiterer Startplatz in der Skischneise (Flugcenter Ruhpolding) – keine gleichzeitigen Starts.',
   win:{from:'2026-12-26', skiBan:true, lift:'Sessellift lt. Planung ab 26.12.2026.', ski:'Start liegt in der Skiabfahrt: Starts bei gleichzeitigem Skibetrieb sind verboten (DHV-Auflage) – nur außerhalb der Liftzeiten.'},
   links:[['DHV-Zulassung (PDF)','https://service.dhv.de/dbfiles/managed/gelaende/2021/06/unternberg_brngschwend_skiab.pdf'],['DCB Ruhpolding','https://www.dcb-ruhpolding.de']]},
- {id:'kampen-o', name:'Kampenwand oben (Sonnenalm)', reg:'Aschau · DE', lat:47.75328, lon:12.35277, alt:1450, dirs:[292,270,315], lic:'?', ok:true, src:'Kampenwandflieger',
+ {id:'kampen-o', name:'Kampenwand SP 1 Hotelhang', reg:'Aschau · DE', lat:47.75328, lon:12.35277, alt:1450, dirs:[315,338,0], corr:[{dir:338,set:[315,338,0],name:'NW–N'}], dhvDirs:'NW-N', lic:'?', ok:true, src:'DHV-Datenbank (Lage/Höhe auch Kampenwandflieger)',
   access:'Kampenwandbahn, Start nördlich der Bergstation',
   warn:'Steht der Windsack unten am Hirschstein auf Nord/Nordost bei Westwind oben: NICHT starten – Rotor (lt. Kampenwandflieger).',
   win:{from:'2026-12-25', lift:'Kampenwandbahn: Revision, nächster Fahrtag lt. Betreiber 25.12.2026.', ski:'Kleines Skigebiet ab 25.12.: auf Pistenbetrieb achten, Regeln bei den Kampenwandfliegern erfragen.'},
   links:[['Startplatz-Info Kampenwand','https://www.kampenwand.de']]},
- {id:'kampen-u', name:'Kampenwand unten (Hirschstein)', reg:'Aschau · DE', lat:47.75713, lon:12.35198, alt:1360, dirs:[0,315,22], lic:'?', ok:true, src:'Kampenwandflieger',
+ {id:'kampen-u', name:'Kampenwand SP 2 Hirschenstein', reg:'Aschau · DE', lat:47.75713, lon:12.35198, alt:1360, dirs:[0], dhvDirs:'N', lic:'?', ok:true, src:'DHV-Datenbank (Lage/Höhe auch Kampenwandflieger)',
   access:'ca. 10 min zu Fuß von der Bergstation (Skiabfahrt)',
   warn:'Nord ideal, West ok, leichter Nordost ok (lt. Kampenwandflieger).',
   win:{from:'2026-12-25', lift:'Kampenwandbahn: nächster Fahrtag lt. Betreiber 25.12.2026.', ski:'Zugang entlang der Skiabfahrt – bei Skibetrieb Vorsicht/Regeln erfragen.'},
@@ -313,7 +323,7 @@ const BASE_SITES = [
   info:'DHV-Datenbank: Startplatz Schlegelmulde, 1610 m NN, Startrichtung NO. Zweiter Startplatz am Hochschlegel (GSC Albatros).',
   win:{lift:'Predigtstuhlbahn: Angaben widersprüchlich (Winterfahrplan vs. Revisionspause) – vorher anrufen: +49 8651 96850.', ski:'Kein Pistenbetrieb.'},
   links:[['DHV-Gelände Predigtstuhl','https://service.dhv.de/db2/details.php?qi=glp_details&item=341'],['GSC Albatros Bad Reichenhall','https://www.gleitschirmclub-reichenhall.de']]},
- {id:'jenner', name:'Jenner Hauptstartplatz West', reg:'Schönau am Königssee · DE', lat:47.57978, lon:13.02519, alt:1671, dirs:[270,247,292], lic:'?', ok:true, src:'Geländebeschreibung DHV-Gutachter',
+ {id:'jenner', name:'Kleiner Jenner W', reg:'Schönau am Königssee · DE', lat:47.57978, lon:13.02519, alt:1695, dirs:[90,112,135,270], corr:[{dir:112,set:[90,112,135],name:'O–SO',hw:32},{dir:270,set:[270],name:'W'}], dhvDirs:'O-SO, W', lic:'?', ok:true, src:'DHV-Datenbank (Gutachter-Beschreibung nannte 1671 m)',
   access:'Jennerbahn, Start nahe der Bergstation (ca. 100 m Fußweg)', warn:'Alpines, anspruchsvolles Fluggelände. Nationalpark: Steinadler-Schutzzonen in der Brutzeit beachten (Infotafel Talstation).',
   info:'Hauptstartplatz für Gleitschirme Richtung West, 1671 m NN, unterhalb der Bergstation nahe dem kleinen Jenner. Weitere Startplätze rund um die Bergstation. Landeplatz Brandnerfeld.',
   win:{lift:'Jennerbahn fährt im Winter (Vorjahr ab Mitte Dezember) – Tagesbetrieb prüfen.', ski:'Kein Skibetrieb mehr seit 2024 – keine Pistenkonflikte am Start.'},
@@ -337,7 +347,7 @@ const BASE_SITES = [
   win:{lift:'Keine Bahn.', ski:'Kein Skigebiet.'},
   links:[['DHV-Gelände Mittelstaufen-Zwieselalm','https://service.dhv.de/db2/details.php?qi=glp_details&item=343']]},
  {id:'mittelstaufen', name:'Mittelstaufen', reg:'Bad Reichenhall · DE', lat:47.75537, lon:12.83306, alt:1657, dirs:[180,157,202], lic:'A', ok:true, src:'DHV (zweimal geprüft)',
-  access:'Ca. 2 h Aufstieg zu Fuß', warn:'Felsiger, steiler Startplatz (DHV).', info:'DHV-Datenbank: Startplatz Mittelstaufen, 1657 m NN, Startrichtung S. Gleitschirme nur 1-sitzig, mit beschränktem Luftfahrerschein (A-Schein) erlaubt.',
+  access:'Ca. 2 h Aufstieg zu Fuß', warn:'Felsiger, steiler Startplatz (DHV). Höhenangabe der DHV-Datenbank (1657 m) weicht vom Geländemodell (1535 m) um 122 m ab – vor Ort prüfen.', info:'DHV-Datenbank: Startplatz Mittelstaufen, 1657 m NN, Startrichtung S. Gleitschirme nur 1-sitzig, mit beschränktem Luftfahrerschein (A-Schein) erlaubt.',
   win:{lift:'Keine Bahn.', ski:'Kein Skigebiet – Winteraufstieg alpin.'},
   links:[['DHV-Gelände Mittelstaufen-Zwieselalm','https://service.dhv.de/db2/details.php?qi=glp_details&item=343']]},
  {id:'rauschberg-n', name:'Rauschberg Nord (Rampe)', reg:'Ruhpolding · DE', lat:47.73306, lon:12.68556, alt:1650, dirs:[0,337,22], lic:'?', ok:true, src:'DHV',
@@ -347,14 +357,14 @@ const BASE_SITES = [
   corr:[{dir:0,set:[0,337,22],name:'Nord-Rampe',len:1500}],
   win:{lift:'Laut DHV-Datenbank derzeit kein Bahnbetrieb – Hike & Fly. Vor Ort prüfen.', ski:'Kein Skibetrieb. Start auf der ehemaligen Skipiste am Südhang nicht erlaubt.'},
   links:[['DHV-Gelände Rauschberg','https://service.dhv.de/db2/details.php?qi=glp_details&item=335'],['DCB Ruhpolding','http://www.dcb-ruhpolding.de/index.php?cat=Fluggebiet&page=Rauschberg']]},
- {id:'rauschberg-w', name:'Rauschberg West/Nordwest', reg:'Ruhpolding · DE', lat:47.73302, lon:12.68571, alt:1645, dirs:[292,270,315], lic:'?', ok:true, src:'DHV',
+ {id:'rauschberg-w', name:'Rauschberg West/Nordwest', reg:'Ruhpolding · DE', lat:47.73306, lon:12.68556, alt:1650, dirs:[292,270,315], lic:'?', ok:true, src:'DHV',
   access:'Rauschbergbahn oder Hike & Fly', land:[47.75214,12.66556,'Landeplatz Fischerwirt'],
   warn:'Naturstartplatz mit Platz für nur einen Gleitschirm, Schwierigkeit „schwer“ (paragliding365).',
   info:'Naturstartplatz für Gleitschirm und Drachen (DHV).',
   corr:[{dir:292,set:[292,270,315],name:'West/Nordwest',len:1500}],
   win:{lift:'Laut DHV-Datenbank derzeit kein Bahnbetrieb – Hike & Fly.', ski:'Kein Skibetrieb.'},
   links:[['DHV-Gelände Rauschberg','https://service.dhv.de/db2/details.php?qi=glp_details&item=335']]},
- {id:'rauschberg-so', name:'Rauschberg Südost', reg:'Ruhpolding · DE', lat:47.73285, lon:12.68610, alt:1640, dirs:[135,112,157], lic:'?', ok:true, src:'DHV',
+ {id:'rauschberg-so', name:'Rauschberg Südost', reg:'Ruhpolding · DE', lat:47.73306, lon:12.68556, alt:1650, dirs:[135,112,157], lic:'?', ok:true, src:'DHV',
   access:'Rauschbergbahn oder Hike & Fly',
   warn:'Nur Gleitschirm. Keine Starts im Naturschutzgebiet auf der Südseite – nur den markierten Startplatz im Gipfelbereich nutzen.',
   info:'Naturstartplatz für Gleitschirm (DHV). Landeplatz laut DCB.',
@@ -439,9 +449,9 @@ const BASE_SITES = [
   info:'DHV-Datenbank: Startplatz 1, 1257 m NN, Startrichtung SW–W.',
   win:{lift:'Keine Bahn nötig – Straße im Winter auf Glätte prüfen.', ski:'Kein Skigebiet.'},
   links:[['DHV-Gelände Gaisberg','https://service.dhv.de/db2/details.php?qi=glp_details&popup=1&item=1298'],['Fluggebiet Gaisberg','http://www.paragleiter.com/gaisberg/startplatze/']]},
- {id:'gaisberg-2', name:'Gaisberg Startplatz 2 (Nordwest/Nord)', reg:'Salzburg · AT', lat:47.80452, lon:13.11027, alt:1256, dirs:[337,315,0], lic:'?', ok:true, src:'DHV',
+ {id:'gaisberg-2', name:'Gaisberg Startplatz 2', reg:'Salzburg · AT', lat:47.80452, lon:13.11027, alt:1256, dirs:[270,292,315], corr:[{dir:292,set:[270,292,315],name:'W–NW'}], dhvDirs:'W-NW', lic:'?', ok:true, src:'DHV',
   access:'Auto oder Gaisbergbus', warn:'CTR Salzburg: nur nach Aktivierung der TRA!',
-  info:'DHV-Datenbank: Startplatz 2, 1256 m NN, Startrichtung NW–N.',
+  info:'DHV-Geländeliste (aktuell): Startplatz 2, Startrichtung W–NW. Eine ältere gespeicherte DHV-Detailseite nannte NW–N – die App folgt der aktuellen Liste.',
   win:{lift:'Keine Bahn nötig.', ski:'Kein Skigebiet.'},
   links:[['DHV-Gelände Gaisberg','https://service.dhv.de/db2/details.php?qi=glp_details&popup=1&item=1298']]},
  {id:'gaisberg-3', name:'Gaisberg Startplatz Nord/Nordost', reg:'Salzburg · AT', lat:47.80488, lon:13.11394, alt:1263, dirs:[22,0,45], lic:'?', ok:true, src:'DHV',
@@ -472,7 +482,96 @@ const BASE_SITES = [
   warn:'Flugplatz Zell am See nahe dem Landeplatz – Höhenvorgaben einhalten (DHV).',
   info:'DHV-Datenbank: Startplatz 2, 1942 m NN, Startrichtung SO–S.',
   win:{lift:'Großes Skigebiet im Winterbetrieb.', ski:'Start im Skigebiet – Regeln erfragen.'},
-  links:[['DHV-Gelände Schmittenhöhe','https://service.dhv.de/db2/details.php?qi=glp_details&item=1269']]}
+  links:[['DHV-Gelände Schmittenhöhe','https://service.dhv.de/db2/details.php?qi=glp_details&item=1269']]},
+ /* ---------- Weitere Startplätze aus der DHV-Geländedatenbank (Abgleich 19.12.2026, Umkreis ≈ 100 km Luftlinie) ---------- */
+ {id:"untersberg-1", name:"Untersberg Startplatz 1", reg:"Fürstenbrunn · AT", lat:47.72207, lon:13.0076, alt:1764, altApprox:true, dirs:[270], corr:[{"dir": 270, "set": [270], "name": "W", "hw": 22}], dhvDirs:"W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"untersberg-2", name:"Untersberg Startplatz 2", reg:"Fürstenbrunn · AT", lat:47.72207, lon:13.0076, alt:1764, altApprox:true, dirs:[315, 338], corr:[{"dir": 326, "set": [315, 338], "name": "NW–NNW", "hw": 22}], dhvDirs:"NW-NNW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"buchberg-mattsee", name:"Buchberg Startplatz", reg:"Mattsee · AT", lat:47.95511, lon:13.11694, alt:703, altApprox:true, dirs:[45, 68, 90, 112, 135], corr:[{"dir": 90, "set": [45, 68, 90, 112, 135], "name": "NO–SO", "hw": 55}], dhvDirs:"NO-SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"kranzhorn", name:"Kranzhorn Startplatz", reg:"Erl · AT", lat:47.70022, lon:12.18595, alt:1319, altApprox:true, dirs:[90], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"O", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"harschbichl-1", name:"Harschbichl Startplatz 1", reg:"St. Johann in Tirol · AT", lat:47.48448, lon:12.42852, alt:1586, altApprox:true, dirs:[90], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"O", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"harschbichl-2", name:"Harschbichl Startplatz 2", reg:"St. Johann in Tirol · AT", lat:47.48199, lon:12.42762, alt:1576, altApprox:true, dirs:[270], corr:[{"dir": 270, "set": [270], "name": "W", "hw": 22}], dhvDirs:"W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"laerchfilzkogel", name:"Lärchfilzkogel Startplatz", reg:"Fieberbrunn · AT", lat:47.44308, lon:12.54901, alt:1632, altApprox:true, dirs:[90, 180, 270], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}, {"dir": 180, "set": [180], "name": "S", "hw": 22}, {"dir": 270, "set": [270], "name": "W", "hw": 22}], dhvDirs:"O, S, W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"koessen-3", name:"Unterberghorn Startplatz 3", reg:"Kössen · AT", lat:47.62625, lon:12.43593, alt:1640, altApprox:true, dirs:[0, 22, 45, 225, 248, 270], corr:[{"dir": 22, "set": [0, 22, 45], "name": "N–NO", "hw": 32}, {"dir": 248, "set": [225, 248, 270], "name": "SW–W", "hw": 32}], dhvDirs:"N-NO, SW-W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"choralpe-300", name:"Choralpe Startplatz Westendorf 300er", reg:"Westendorf · AT", lat:47.42186, lon:12.22044, alt:1010, altApprox:true, dirs:[315], corr:[{"dir": 315, "set": [315], "name": "NW", "hw": 22}], dhvDirs:"NW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"schafberg", name:"Schafberg Startplatz", reg:"St. Gilgen · AT", lat:47.77645, lon:13.43181, alt:1712, dirs:[180, 202, 225], corr:[{"dir": 202, "set": [180, 202, 225], "name": "S–SW", "hw": 32}], dhvDirs:"S-SW", lic:"?", ok:true, src:"DHV-Geländedatenbank", access:"Schafbergbahn oder zu Fuß", warn:"Kein Landeplatz in der DHV-Datenbank – laut DHV: bezüglich Landemöglichkeiten bitte vor Ort erkundigen."},
+ {id:"schmitten-3", name:"Schmittenhöhe Startplatz 3", reg:"Zell am See · AT", lat:47.32917, lon:12.73654, alt:1912, altApprox:true, dirs:[315, 338, 0], corr:[{"dir": 338, "set": [315, 338, 0], "name": "NW–N", "hw": 32}], dhvDirs:"NW-N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"einberg", name:"Einberg Startplatz", reg:"Abtenau/Pichl · AT", lat:47.61743, lon:13.36074, alt:1650, altApprox:true, dirs:[135, 158, 180], corr:[{"dir": 158, "set": [135, 158, 180], "name": "SO–S", "hw": 32}], dhvDirs:"SO-S", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"hochstall", name:"Hochstall Startplatz", reg:"Abtenau/Pichl · AT", lat:47.61128, lon:13.38392, alt:1227, altApprox:true, dirs:[135], corr:[{"dir": 135, "set": [135], "name": "SO", "hw": 22}], dhvDirs:"SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"pernegg", name:"Pernegg Startplatz", reg:"Abtenau/Pichl · AT", lat:47.60698, lon:13.35646, alt:1018, altApprox:true, dirs:[225, 248, 270, 292, 315], corr:[{"dir": 270, "set": [225, 248, 270, 292, 315], "name": "SW–NW", "hw": 55}], dhvDirs:"SW-NW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"markbachjoch-1", name:"Markbachjoch Startplatz 1", reg:"Niederau/Wildschönau · AT", lat:47.43205, lon:12.09398, alt:1428, altApprox:true, dirs:[0], corr:[{"dir": 0, "set": [0], "name": "N", "hw": 22}], dhvDirs:"N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"markbachjoch-2", name:"Markbachjoch Startplatz 2", reg:"Niederau/Wildschönau · AT", lat:47.43199, lon:12.09144, alt:1422, altApprox:true, dirs:[0], corr:[{"dir": 0, "set": [0], "name": "N", "hw": 22}], dhvDirs:"N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"markbachjoch-3", name:"Markbachjoch Startplatz 3", reg:"Niederau/Wildschönau · AT", lat:47.42583, lon:12.07044, alt:1699, altApprox:true, dirs:[0, 22, 45], corr:[{"dir": 22, "set": [0, 22, 45], "name": "N–NO", "hw": 32}], dhvDirs:"N-NO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"markbachjoch-4", name:"Markbachjoch Startplatz 4", reg:"Niederau/Wildschönau · AT", lat:47.43812, lon:12.10884, alt:1207, altApprox:true, dirs:[315, 338, 0], corr:[{"dir": 338, "set": [315, 338, 0], "name": "NW–N", "hw": 32}], dhvDirs:"NW-N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"reitergupf", name:"Reiter Gupf Startplatz", reg:"Nussdorf am Attersee · AT", lat:47.86911, lon:13.50876, alt:816, altApprox:true, dirs:[180, 202, 225], corr:[{"dir": 202, "set": [180, 202, 225], "name": "S–SW", "hw": 32}], dhvDirs:"S-SW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"karkogel", name:"Karkogel Startplatz", reg:"Abtenau · AT", lat:47.54505, lon:13.35992, alt:1124, altApprox:true, dirs:[270, 292, 315], corr:[{"dir": 292, "set": [270, 292, 315], "name": "W–NW", "hw": 32}], dhvDirs:"W-NW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"hollersbach", name:"Hollersbach Startplatz", reg:"Hollersbach · AT", lat:47.26517, lon:12.42742, alt:1123, altApprox:true, dirs:[315, 338, 0], corr:[{"dir": 338, "set": [315, 338, 0], "name": "NW–N", "hw": 32}], dhvDirs:"NW-N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"entscharn", name:"Entscharn Startplatz", reg:"Bramberg · AT", lat:47.28056, lon:12.34242, alt:1173, altApprox:true, dirs:[180, 202, 225], corr:[{"dir": 202, "set": [180, 202, 225], "name": "S–SW", "hw": 32}], dhvDirs:"S-SW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"seeleiten", name:"Seeleiten Startplatz", reg:"Weyregg am Attersee · AT", lat:47.86275, lon:13.57255, alt:848, altApprox:true, dirs:[270, 292, 315], corr:[{"dir": 292, "set": [270, 292, 315], "name": "W–NW", "hw": 32}], dhvDirs:"W-NW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wildkogel-1", name:"Wildkogel Startplatz 1", reg:"Neukirchen · AT", lat:47.27931, lon:12.28089, alt:2049, dirs:[180, 202, 225], corr:[{"dir": 202, "set": [180, 202, 225], "name": "S–SW", "hw": 32}], dhvDirs:"S-SW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wildkogel-2", name:"Wildkogel Startplatz 2", reg:"Neukirchen · AT", lat:47.28017, lon:12.2798, alt:2049, dirs:[270], corr:[{"dir": 270, "set": [270], "name": "W", "hw": 22}], dhvDirs:"W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wildkogel-3", name:"Wildkogel Startplatz 3", reg:"Neukirchen · AT", lat:47.28124, lon:12.28709, alt:2117, dirs:[180], corr:[{"dir": 180, "set": [180], "name": "S", "hw": 22}], dhvDirs:"S", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wildkogel-4", name:"Wildkogel Startplatz 4", reg:"Neukirchen · AT", lat:47.28206, lon:12.29222, alt:2091, dirs:[135, 158, 180], corr:[{"dir": 158, "set": [135, 158, 180], "name": "SO–S", "hw": 32}], dhvDirs:"SO-S", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"kalmberg", name:"Kalmberg Startplatz", reg:"Gosau · AT", lat:47.61243, lon:13.56749, alt:1796, altApprox:true, dirs:[225, 180], corr:[{"dir": 225, "set": [225], "name": "SW", "hw": 22}, {"dir": 180, "set": [180], "name": "S", "hw": 22}], dhvDirs:"SW, S", lic:"?", ok:true, src:"DHV-Geländedatenbank", warn:"Kein Landeplatz in der DHV-Datenbank eingetragen."},
+ {id:"rosskogel", name:"Roßkogel Startplatz", reg:"Kramsach · AT", lat:47.46309, lon:11.82916, alt:1770, altApprox:true, dirs:[90], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"O", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wiedersberger-1", name:"Wiedersberger Horn Startplatz 1", reg:"Alpbach · AT", lat:47.36856, lon:11.93066, alt:1862, altApprox:true, dirs:[90], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"O", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wiedersberger-2", name:"Wiedersberger Horn Startplatz 2", reg:"Alpbach · AT", lat:47.37333, lon:11.92902, alt:1783, altApprox:true, dirs:[0], corr:[{"dir": 0, "set": [0], "name": "N", "hw": 22}], dhvDirs:"N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wiedersberger-3", name:"Wiedersberger Horn Startplatz 3", reg:"Alpbach · AT", lat:47.3703, lon:11.93041, alt:1849, altApprox:true, dirs:[45], corr:[{"dir": 45, "set": [45], "name": "NO", "hw": 22}], dhvDirs:"NO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wiedersberger-4", name:"Wiedersberger Horn Startplatz 4", reg:"Alpbach · AT", lat:47.36928, lon:11.9289, alt:1809, altApprox:true, dirs:[315], corr:[{"dir": 315, "set": [315], "name": "NW", "hw": 22}], dhvDirs:"NW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"fulseck-1", name:"Fulseck Startplatz 1", reg:"Dorfgastein · AT", lat:47.2343, lon:13.14801, alt:2017, altApprox:true, dirs:[90], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"O", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"fulseck-2", name:"Fulseck Startplatz 2", reg:"Dorfgastein · AT", lat:47.23538, lon:13.1474, alt:1976, altApprox:true, dirs:[270, 292, 315], corr:[{"dir": 292, "set": [270, 292, 315], "name": "W–NW", "hw": 32}], dhvDirs:"W-NW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"fulseck-3", name:"Fulseck Startplatz 3", reg:"Dorfgastein · AT", lat:47.23559, lon:13.14824, alt:1999, altApprox:true, dirs:[90], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"O", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"fulseck-4", name:"Fulseck Startplatz 4", reg:"Dorfgastein · AT", lat:47.23668, lon:13.14834, alt:1970, altApprox:true, dirs:[270, 292, 315], corr:[{"dir": 292, "set": [270, 292, 315], "name": "W–NW", "hw": 32}], dhvDirs:"W-NW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"griessenkar", name:"Grießenkar Startplatz", reg:"Wagrain · AT", lat:47.32959, lon:13.34821, alt:1793, altApprox:true, dirs:[315, 338, 0, 22, 45], corr:[{"dir": 0, "set": [315, 338, 0, 22, 45], "name": "NW–NO", "hw": 55}], dhvDirs:"NW-NO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"feuerkogel-1", name:"Feuerkogel Startplatz 1", reg:"Ebensee · AT", lat:47.81651, lon:13.71942, alt:1596, altApprox:true, dirs:[0], corr:[{"dir": 0, "set": [0], "name": "N", "hw": 22}], dhvDirs:"N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"feuerkogel-2", name:"Feuerkogel Startplatz 2", reg:"Ebensee · AT", lat:47.81594, lon:13.72097, alt:1533, altApprox:true, dirs:[0], corr:[{"dir": 0, "set": [0], "name": "N", "hw": 22}], dhvDirs:"N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"feuerkogel-3", name:"Feuerkogel Startplatz 3", reg:"Ebensee · AT", lat:47.8143, lon:13.72132, alt:1588, altApprox:true, dirs:[90, 112, 135], corr:[{"dir": 112, "set": [90, 112, 135], "name": "O–SO", "hw": 32}], dhvDirs:"O-SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"rofan", name:"Rofan Startplatz Mauritzalm", reg:"Maurach · AT", lat:47.44391, lon:11.76349, alt:1853, altApprox:true, dirs:[180, 202, 225], corr:[{"dir": 202, "set": [180, 202, 225], "name": "S–SW", "hw": 32}], dhvDirs:"S-SW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"christlum", name:"Christlum Startplatz", reg:"Achenkirch · AT", lat:47.50411, lon:11.66166, alt:1721, altApprox:true, dirs:[45, 135], corr:[{"dir": 45, "set": [45], "name": "NO", "hw": 22}, {"dir": 135, "set": [135], "name": "SO", "hw": 22}], dhvDirs:"NO, SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"zwoelferkopf-1", name:"Zwölferkopf Startplatz 1", reg:"Pertisau · AT", lat:47.42748, lon:11.6964, alt:1487, altApprox:true, dirs:[0], corr:[{"dir": 0, "set": [0], "name": "N", "hw": 22}], dhvDirs:"N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"zwoelferkopf-2", name:"Zwölferkopf Startplatz 2", reg:"Pertisau · AT", lat:47.42761, lon:11.69448, alt:1443, altApprox:true, dirs:[270], corr:[{"dir": 270, "set": [270], "name": "W", "hw": 22}], dhvDirs:"W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"zwoelferkopf-3", name:"Zwölferkopf Startplatz 3", reg:"Pertisau · AT", lat:47.4263, lon:11.69841, alt:1464, altApprox:true, dirs:[225], corr:[{"dir": 225, "set": [225], "name": "SW", "hw": 22}], dhvDirs:"SW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"krippenstein", name:"Krippenstein Startplatz", reg:"Obertraun · AT", lat:47.52853, lon:13.69204, alt:1887, altApprox:true, dirs:[315], corr:[{"dir": 315, "set": [315], "name": "NW", "hw": 22}], dhvDirs:"NW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"spieljoch-1", name:"Spieljoch Startplatz 1", reg:"Fügen · AT", lat:47.33154, lon:11.79646, alt:1859, altApprox:true, dirs:[45], corr:[{"dir": 45, "set": [45], "name": "NO", "hw": 22}], dhvDirs:"NO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"spieljoch-2", name:"Spieljoch Startplatz 2", reg:"Fügen · AT", lat:47.32463, lon:11.79139, alt:2055, altApprox:true, dirs:[135], corr:[{"dir": 135, "set": [135], "name": "SO", "hw": 22}], dhvDirs:"SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"gruenberg", name:"Grünberg Startplatz", reg:"Gmunden · AT", lat:47.89823, lon:13.81773, alt:964, altApprox:true, dirs:[225, 248, 270], corr:[{"dir": 248, "set": [225, 248, 270], "name": "SW–W", "hw": 32}], dhvDirs:"SW-W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"stubnerkogel-1", name:"Stubnerkogel Startplatz 1", reg:"Bad Gastein · AT", lat:47.1138, lon:13.09971, alt:2220, altApprox:true, dirs:[90, 112, 135], corr:[{"dir": 112, "set": [90, 112, 135], "name": "O–SO", "hw": 32}], dhvDirs:"O-SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"stubnerkogel-2", name:"Stubnerkogel Startplatz 2", reg:"Bad Gastein · AT", lat:47.11398, lon:13.09886, alt:2216, altApprox:true, dirs:[315, 338, 0], corr:[{"dir": 338, "set": [315, 338, 0], "name": "NW–N", "hw": 32}], dhvDirs:"NW-N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"gugglberg", name:"Gugglberg Startplatz", reg:"Zell am Ziller · AT", lat:47.22848, lon:11.84861, alt:1225, altApprox:true, dirs:[90], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"O", lic:"?", ok:true, src:"DHV-Geländedatenbank", warn:"Kein Landeplatz in der DHV-Datenbank eingetragen."},
+ {id:"melchboden-1", name:"Melchboden Startplatz 1", reg:"Schwendau · AT", lat:47.21917, lon:11.82449, alt:2045, altApprox:true, dirs:[45, 68, 90, 112, 135], corr:[{"dir": 90, "set": [45, 68, 90, 112, 135], "name": "NO–SO", "hw": 55}], dhvDirs:"NO-SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"melchboden-2", name:"Melchboden Startplatz 2", reg:"Schwendau · AT", lat:47.21941, lon:11.82307, alt:2075, altApprox:true, dirs:[180], corr:[{"dir": 180, "set": [180], "name": "S", "hw": 22}], dhvDirs:"S", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"melchboden-3", name:"Melchboden Startplatz 3", reg:"Schwendau · AT", lat:47.21953, lon:11.82408, alt:2064, altApprox:true, dirs:[135], corr:[{"dir": 135, "set": [135], "name": "SO", "hw": 22}], dhvDirs:"SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"perler", name:"Perler Startplatz", reg:"Schwendau · AT", lat:47.20032, lon:11.84599, alt:1141, altApprox:true, dirs:[45, 68, 90, 112, 135], corr:[{"dir": 90, "set": [45, 68, 90, 112, 135], "name": "NO–SO", "hw": 55}], dhvDirs:"NO-SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"penken", name:"Penken Startplatz", reg:"Mayrhofen · AT", lat:47.17622, lon:11.8167, alt:1973, altApprox:true, dirs:[45, 68, 90, 112, 135], corr:[{"dir": 90, "set": [45, 68, 90, 112, 135], "name": "NO–SO", "hw": 55}], dhvDirs:"NO-SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"finkenberg-1", name:"Finkenberg Startplatz 1", reg:"Finkenberg · AT", lat:47.16797, lon:11.80433, alt:2034, altApprox:true, dirs:[135], corr:[{"dir": 135, "set": [135], "name": "SO", "hw": 22}], dhvDirs:"SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"finkenberg-2", name:"Finkenberg Startplatz 2", reg:"Finkenberg · AT", lat:47.16905, lon:11.799, alt:2071, altApprox:true, dirs:[225, 248, 270], corr:[{"dir": 248, "set": [225, 248, 270], "name": "SW–W", "hw": 32}], dhvDirs:"SW-W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"hinterhornalm-1", name:"Hinterhornalm Startplatz 1", reg:"Gnadenwald · AT", lat:47.33447, lon:11.56508, alt:1574, altApprox:true, dirs:[90, 112, 135, 158, 180, 202, 225, 248, 270], corr:[{"dir": 180, "set": [90, 112, 135, 158, 180, 202, 225, 248, 270], "name": "O–W", "hw": 100}], dhvDirs:"O-W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"hinterhornalm-2", name:"Hinterhornalm Startplatz 2", reg:"Gnadenwald · AT", lat:47.3335, lon:11.5652, alt:1535, altApprox:true, dirs:[135], corr:[{"dir": 135, "set": [135], "name": "SO", "hw": 22}], dhvDirs:"SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"hochgern", name:"Moarbichl Hochgern Startplatz", reg:"Unterwössen · DE", lat:47.74972, lon:12.50642, alt:1597, dirs:[225], corr:[{"dir": 225, "set": [225], "name": "SW", "hw": 22}], dhvDirs:"SW", lic:"A", ok:true, src:"DHV-Geländedatenbank", access:"Nur zu Fuß vom Tal – Auffahrten mit Kraftfahrzeugen nicht gestattet (DHV)", ban:[["04-01", "07-31"]], warn:"Startverbot in der Brutzeit 1.4.–31.7. (Raufußhühner). Starts nur auf der zugelassenen Fläche, keine Flüge in der Dämmerung (DHV).", info:"DHV-Datenbank: Moarbichl Hochgern Startplatz, 1597 m NN, Startrichtung SW. Gleitschirme 1- und 2-sitzig / Schulung, Hängegleiter nein. Landeplätze laut DHV: Balsberg (Unterwössen) oder Wessner Hof (Hochplatte, Marquartstein)."},
+ {id:"hochplatte", name:"SP Hochplatte Rachelhang", reg:"Marquartstein · DE", lat:47.76738, lon:12.42102, alt:1020, dirs:[45], corr:[{"dir": 45, "set": [45], "name": "NO", "hw": 22}], dhvDirs:"NO", lic:"?", ok:true, src:"DHV-Geländedatenbank", access:"Hochplatten-Sesselbahn (Talstation Piesenhausen)", warn:"Langer Flugweg zum Landeplatz; Wiesenstart vor der Rampe nur für geübte Starter (DHV)."},
+ {id:"balsberg", name:"Balsberg Startplatz", reg:"Unterwössen · DE", lat:47.72368, lon:12.44618, alt:750, dirs:[45, 90], corr:[{"dir": 45, "set": [45], "name": "NO", "hw": 22}, {"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"NO, O", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"heuberg", name:"Heuberg Startplatz", reg:"Nußdorf · DE", lat:47.72587, lon:12.18393, alt:1338, dirs:[225, 248, 270, 292, 315], corr:[{"dir": 270, "set": [225, 248, 270, 292, 315], "name": "SW–NW", "hw": 55}], dhvDirs:"SW-NW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"sulzberg", name:"SP Sulzberg", reg:"Brannenburg · DE", lat:47.74489, lon:12.0626, alt:1050, dirs:[22, 45], corr:[{"dir": 34, "set": [22, 45], "name": "NNO–NO", "hw": 22}], dhvDirs:"NNO-NO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"rampoldplatte", name:"Rampoldplatte Startplatz", reg:"Brannenburg · DE", lat:47.72556, lon:12.04167, alt:1450, dirs:[90, 270], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}, {"dir": 270, "set": [270], "name": "W", "hw": 22}], dhvDirs:"O, W", lic:"?", ok:true, src:"DHV-Geländedatenbank", warn:"Höhenangabe der DHV-Datenbank (1450 m) weicht vom Geländemodell (1334 m) um 116 m ab – vor Ort prüfen."},
+ {id:"froschsee", name:"Froschsee Startplatz", reg:"Ruhpolding · DE", lat:47.7572, lon:12.69368, alt:890, dirs:[180], corr:[{"dir": 180, "set": [180], "name": "S", "hw": 22}], dhvDirs:"S", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"predigtstuhl-schreck", name:"SP Predigtstuhl Schreck", reg:"Bad Reichenhall · DE", lat:47.68892, lon:12.88967, alt:1720, dirs:[0], corr:[{"dir": 0, "set": [0], "name": "N", "hw": 22}], dhvDirs:"N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"predigtstuhl-hochschlegel", name:"SP Predigtstuhl Hochschlegel", reg:"Bad Reichenhall · DE", lat:47.69204, lon:12.88255, alt:1688, dirs:[270], corr:[{"dir": 270, "set": [270], "name": "W", "hw": 22}], dhvDirs:"W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"fuermannalm", name:"SP Fürmannalm", reg:"Anger · DE", lat:47.79306, lon:12.84036, alt:860, dirs:[45], corr:[{"dir": 45, "set": [45], "name": "NO", "hw": 22}], dhvDirs:"NO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"jenner-o", name:"SP Kleiner Jenner O", reg:"Schönau am Königssee · DE", lat:47.57986, lon:13.02567, alt:1674, dirs:[90, 135], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}, {"dir": 135, "set": [135], "name": "SO", "hw": 22}], dhvDirs:"O, SO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"jenner-mk", name:"SP Jenner Mitterkaser Alm", reg:"Schönau am Königssee · DE", lat:47.57647, lon:13.03454, alt:1770, dirs:[270], corr:[{"dir": 270, "set": [270], "name": "W", "hw": 22}], dhvDirs:"W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"ettenberg", name:"Ettenberg Startplatz", reg:"Marktschellenberg · DE", lat:47.67942, lon:13.02967, alt:860, dirs:[158, 180], corr:[{"dir": 169, "set": [158, 180], "name": "SSO–S", "hw": 22}], dhvDirs:"SSO-S", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"blomberg-o", name:"Blomberg Startplatz Ost", reg:"Wackersberg · DE", lat:47.73088, lon:11.51266, alt:1194, dirs:[90], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"O", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"blomberg-n", name:"Blomberg Startplatz NO, NW", reg:"Wackersberg · DE", lat:47.73446, lon:11.50721, alt:1215, dirs:[315, 338, 0, 22, 45], corr:[{"dir": 0, "set": [315, 338, 0, 22, 45], "name": "NW–NO", "hw": 55}], dhvDirs:"NW-NO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"brauneck-umsetzer", name:"SP Brauneck Umsetzer", reg:"Lenggries · DE", lat:47.66727, lon:11.5385, alt:1550, dirs:[90], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"O", lic:"?", ok:true, src:"DHV-Geländedatenbank", warn:"Höhenangabe der DHV-Datenbank (1550 m) weicht vom Geländemodell (1346 m) um 204 m ab – vor Ort prüfen."},
+ {id:"brauneck-garland", name:"SP Brauneck Garland O", reg:"Lenggries · DE", lat:47.66379, lon:11.52625, alt:1515, dirs:[90], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"O", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wallberg", name:"SP Wallberg Hauptgipfel", reg:"Rottach-Egern · DE", lat:47.66586, lon:11.79674, alt:1720, dirs:[315], corr:[{"dir": 315, "set": [315], "name": "NW", "hw": 22}], dhvDirs:"NW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wallberg-w", name:"SP Wallberg W", reg:"Rottach-Egern · DE", lat:47.66544, lon:11.7956, alt:1715, dirs:[315], corr:[{"dir": 315, "set": [315], "name": "NW", "hw": 22}], dhvDirs:"NW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wallberg-hm", name:"SP Wallberg Hintermaurer Alm", reg:"Rottach-Egern · DE", lat:47.66383, lon:11.79494, alt:1646, dirs:[225, 248, 270, 292, 315, 338, 0], corr:[{"dir": 292, "set": [225, 248, 270, 292, 315, 338, 0], "name": "SW–N", "hw": 78}], dhvDirs:"SW-N", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"wallberg-k", name:"SP Wallberg Kircherl", reg:"Rottach-Egern · DE", lat:47.66103, lon:11.79061, alt:1604, dirs:[0, 22], corr:[{"dir": 11, "set": [0, 22], "name": "N–NNO", "hw": 22}], dhvDirs:"N-NNO", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"oedberg", name:"Ödberg Startplatz", reg:"Gmund am Tegernsee · DE", lat:47.73909, lon:11.77582, alt:960, dirs:[338], corr:[{"dir": 338, "set": [338], "name": "NNW", "hw": 22}], dhvDirs:"NNW", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"bucherhang", name:"Bucherhang Startplatz", reg:"Bad Wiessee · DE", lat:47.69341, lon:11.72082, alt:900, dirs:[45, 68, 90], corr:[{"dir": 68, "set": [45, 68, 90], "name": "NO–O", "hw": 32}], dhvDirs:"NO-O", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"jaegerkamp", name:"SP Jägerkamp Nagelspitz", reg:"Schliersee · DE", lat:47.6792, lon:11.90403, alt:1490, dirs:[90, 270], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}, {"dir": 270, "set": [270], "name": "W", "hw": 22}], dhvDirs:"O, W", lic:"?", ok:true, src:"DHV-Geländedatenbank"},
+ {id:"vogelsang-o", name:"SP Vogelsang O", reg:"Bayerischzell · DE", lat:47.66327, lon:12.0346, alt:1558, dirs:[90], corr:[{"dir": 90, "set": [90], "name": "O", "hw": 22}], dhvDirs:"O", lic:"?", ok:true, src:"DHV-Geländedatenbank", warn:"Höhenangabe der DHV-Datenbank (1558 m) weicht vom Geländemodell (1470 m) um 88 m ab – vor Ort prüfen."},
+ {id:"vogelsang-w", name:"SP Vogelsang W", reg:"Bayerischzell · DE", lat:47.66526, lon:12.03537, alt:1558, dirs:[270], corr:[{"dir": 270, "set": [270], "name": "W", "hw": 22}], dhvDirs:"W", lic:"?", ok:true, src:"DHV-Geländedatenbank", warn:"Höhenangabe der DHV-Datenbank (1558 m) weicht vom Geländemodell (1374 m) um 184 m ab – vor Ort prüfen."}
 ];
 
 /* ---------- Landeplätze (Quelle je Eintrag) ---------- */
@@ -486,14 +585,14 @@ const LANDINGS = [
   note:'50 m Abstand zur Straße (horizontal und vertikal). Golfbetrieb beachten, nicht im Wasserschutzgebiet parken, auf Piloten vom Unternberg achten. Vorher besichtigen.'},
  {name:'Landeplatz Grashof Ost', lat:47.74592, lon:12.66378, alt:656, sites:['rauschberg-n','rauschberg-w','rauschberg-so'], ban:[['04-01','06-15']], src:'DHV-Datenbank', url:DHVU(335),
   note:'Landeverbot 1.4.–15.6. (erster Aufwuchs). Sonst wie Grashof West: 50 m Abstand zur Straße, Golfbetrieb beachten.'},
- {name:'Landeplatz Hochries', lat:47.77514, lon:12.22894, sites:['hochries-n','hochries-w','hochries-s'], src:'DHV', url:DHVU(613)},
+ {name:'Hochries Landeplatz für Gleitschirme', lat:47.77126, lon:12.23222, alt:687, sites:['hochries-n','hochries-w','hochries-s'], src:'DHV-Datenbank', url:DHVU(613), note:'Der bisher eingetragene Platz (47.775, 12.229) ist laut DHV der Drachen-Landeplatz.'},
  {name:'Landeplatz Aschau (Freibad)', lat:47.78200, lon:12.33340, alt:600, sites:['kampen-o','kampen-u'], src:'Kampenwandflieger', url:'https://www.kampenwand.de',
   note:'Vorgeschrieben: Wiese südlich des Hochseilgartens am Freibad. Großer Windsack auf dem Hochseilgarten. Nur genau auf dem Landeplatz landen.'},
  {name:'Predigtstuhl Weitwiese', lat:47.72188, lon:12.85636, alt:470, sites:['predigtstuhl','zwiesel-bgl','bartelmahd','mittelstaufen'], src:'DHV (für Staufen-Starts: Outdooractive „wenn möglich Weitwiese“)', url:DHVU(341),
   note:'Groß und hindernisfrei, Windsack im Baum. An thermisch aktiven Tagen an allen Landeplätzen stärkerer Ostwind (DHV).'},
  {name:'Predigtstuhl Streitbichel', lat:47.71915, lon:12.88168, alt:508, sites:['predigtstuhl'], src:'DHV', url:DHVU(341)},
- {name:'Landeplatz Lenggries (Brauneck)', lat:47.67952, lon:11.55445, alt:700, sites:['brauneck','brauneck-n'], src:'DHV', url:DHVU(612),
-  note:'Auf weiteren, auch motorisierten Flugverkehr achten; im Winter Loipe im Landebereich beachten.'},
+ {name:'Brauneck Landeplatz für Gleitschirme', lat:47.67371, lon:11.55693, alt:716, sites:['brauneck','brauneck-n','brauneck-umsetzer','brauneck-garland'], src:'DHV-Datenbank', url:DHVU(612),
+  note:'Laut DHV-Datenbank der Gleitschirm-Landeplatz (der früher eingetragene Platz 47.680, 11.554 ist der Drachen-Landeplatz). Auf weiteren, auch motorisierten Flugverkehr achten; im Winter Loipe im Landebereich beachten.'},
  {name:'Kössen Landeplatz 1 (Fliegerbar)', lat:47.65660, lon:12.41998, alt:602, sites:['koessen-w','koessen-n'], src:'DHV', url:DHVU(1311), note:'Großer Landeplatz hinter der Fliegerbar.'},
  {name:'Kössen Landeplatz 2 (Talstation)', lat:47.65339, lon:12.42281, alt:612, sites:['koessen-w','koessen-n'], src:'DHV', url:DHVU(1311), note:'Kleiner Landeplatz neben der Talstation.'},
  {name:'Hohe Salve Landeplatz Söll', lat:47.50046, lon:12.19417, alt:697, sites:['hohesalve-1','hohesalve-2','hohesalve-3'], src:'DHV', url:DHVU(1309),
@@ -508,7 +607,62 @@ const LANDINGS = [
  {name:'Zwölferhorn Landeplatz St. Gilgen', lat:47.76736, lon:13.35828, alt:601, sites:['zwoelferhorn'], src:'DHV', url:DHVU(1424), note:'Große, leicht abfallende Wiese oberhalb der Tourismusinformation.'},
  {name:'Zwieselalm Landeplatz (Hintertal)', lat:47.55644, lon:13.51686, alt:760, sites:['zwieselalm'], src:'DHV-Datenbank, bestätigt durch spedmo', url:DHVU(1420), note:'Nähe Bäckerei/Sägewerk „Urstöger“ im Ortsteil Hintertal. Landen wird nur toleriert.'},
  {name:'Schmittenhöhe Landeplatz Fürth', lat:47.28686, lon:12.74586, alt:759, sites:['schmitten-1','schmitten-2'], src:'DHV', url:DHVU(1269),
-  note:'Große Wiese beim Gasthof Schett. Flugplatz Zell am See in der Nähe – vorgeschriebene Höhen einhalten.'}
+  note:'Große Wiese beim Gasthof Schett. Flugplatz Zell am See in der Nähe – vorgeschriebene Höhen einhalten.'},
+ {name:"Untersberg Landeplatz 1", lat:47.75211, lon:12.99444, alt:452, altApprox:true, sites:["untersberg-1", "untersberg-2"], src:"DHV-Geländedatenbank"},
+ {name:"Untersberg Landeplatz 2", lat:47.75173, lon:12.99657, alt:442, altApprox:true, sites:["untersberg-1", "untersberg-2"], src:"DHV-Geländedatenbank"},
+ {name:"Buchberg Landeplatz (Mattsee)", lat:47.95779, lon:13.12239, alt:596, altApprox:true, sites:["buchberg-mattsee"], src:"DHV-Geländedatenbank"},
+ {name:"Kranzhorn Landeplatz", lat:47.67839, lon:12.18534, alt:481, altApprox:true, sites:["kranzhorn"], src:"DHV-Geländedatenbank"},
+ {name:"Harschbichl Landeplatz 1", lat:47.51362, lon:12.41332, alt:668, altApprox:true, sites:["harschbichl-1", "harschbichl-2"], src:"DHV-Geländedatenbank"},
+ {name:"Harschbichl Landeplatz 2", lat:47.49728, lon:12.38753, alt:686, altApprox:true, sites:["harschbichl-1", "harschbichl-2"], src:"DHV-Geländedatenbank"},
+ {name:"Lärchfilzkogel Landeplatz", lat:47.46663, lon:12.55935, alt:846, altApprox:true, sites:["laerchfilzkogel"], src:"DHV-Geländedatenbank"},
+ {name:"Landeplatz Pichl (Einberg/Hochstall/Pernegg)", lat:47.60282, lon:13.35468, alt:815, altApprox:true, sites:["einberg", "hochstall", "pernegg"], src:"DHV-Geländedatenbank"},
+ {name:"Markbachjoch Landeplatz 1", lat:47.44675, lon:12.1003, alt:852, altApprox:true, sites:["markbachjoch-1", "markbachjoch-2", "markbachjoch-3", "markbachjoch-4"], src:"DHV-Geländedatenbank"},
+ {name:"Markbachjoch Landeplatz 2", lat:47.4472, lon:12.09354, alt:843, altApprox:true, sites:["markbachjoch-1", "markbachjoch-2", "markbachjoch-3", "markbachjoch-4"], src:"DHV-Geländedatenbank"},
+ {name:"Reiter Gupf Landeplatz", lat:47.86007, lon:13.52027, alt:489, altApprox:true, sites:["reitergupf"], src:"DHV-Geländedatenbank"},
+ {name:"Karkogel Landeplatz 1", lat:47.55707, lon:13.35226, alt:738, altApprox:true, sites:["karkogel"], src:"DHV-Geländedatenbank"},
+ {name:"Karkogel Landeplatz 2", lat:47.54739, lon:13.34015, alt:681, altApprox:true, sites:["karkogel"], src:"DHV-Geländedatenbank"},
+ {name:"Hollersbach Landeplatz", lat:47.27489, lon:12.4145, alt:802, altApprox:true, sites:["hollersbach"], src:"DHV-Geländedatenbank"},
+ {name:"Entscharn Landeplatz", lat:47.26784, lon:12.34018, alt:817, altApprox:true, sites:["entscharn"], src:"DHV-Geländedatenbank"},
+ {name:"Seeleiten Landeplatz", lat:47.87329, lon:13.56831, alt:473, altApprox:true, sites:["seeleiten"], src:"DHV-Geländedatenbank"},
+ {name:"Wildkogel Landeplatz", lat:47.25009, lon:12.2827, alt:835, sites:["wildkogel-1", "wildkogel-2", "wildkogel-3", "wildkogel-4"], src:"DHV-Geländedatenbank"},
+ {name:"Roßkogel Landeplatz", lat:47.44861, lon:11.88886, alt:517, altApprox:true, sites:["rosskogel"], src:"DHV-Geländedatenbank"},
+ {name:"Wiedersberger Horn Landeplatz", lat:47.39867, lon:11.94109, alt:970, altApprox:true, sites:["wiedersberger-1", "wiedersberger-2", "wiedersberger-3", "wiedersberger-4"], src:"DHV-Geländedatenbank"},
+ {name:"Fulseck Landeplatz 1", lat:47.24541, lon:13.10871, alt:864, altApprox:true, sites:["fulseck-1", "fulseck-2", "fulseck-3", "fulseck-4"], src:"DHV-Geländedatenbank"},
+ {name:"Fulseck Landeplatz 2", lat:47.22508, lon:13.10894, alt:822, altApprox:true, sites:["fulseck-1", "fulseck-2", "fulseck-3", "fulseck-4"], src:"DHV-Geländedatenbank"},
+ {name:"Grießenkar Landeplatz", lat:47.33217, lon:13.30562, alt:907, altApprox:true, sites:["griessenkar"], src:"DHV-Geländedatenbank"},
+ {name:"Feuerkogel Landeplatz (Rindbach)", lat:47.80172, lon:13.78467, alt:424, altApprox:true, sites:["feuerkogel-1", "feuerkogel-2", "feuerkogel-3"], src:"DHV-Geländedatenbank"},
+ {name:"Rofan Feldererfeld Landeplatz", lat:47.42308, lon:11.74615, alt:945, altApprox:true, sites:["rofan"], src:"DHV-Geländedatenbank"},
+ {name:"Christlum Landeplatz Winter", lat:47.51372, lon:11.69918, alt:940, altApprox:true, sites:["christlum"], src:"DHV-Geländedatenbank"},
+ {name:"Christlum Landeplatz Sommer", lat:47.50429, lon:11.70265, alt:937, altApprox:true, sites:["christlum"], src:"DHV-Geländedatenbank"},
+ {name:"Zwölferkopf Wiesenhof Landeplatz", lat:47.43751, lon:11.70104, alt:942, altApprox:true, sites:["zwoelferkopf-1", "zwoelferkopf-2", "zwoelferkopf-3"], src:"DHV-Geländedatenbank"},
+ {name:"Zwölferkopf Bergland Landeplatz", lat:47.43561, lon:11.70197, alt:942, altApprox:true, sites:["zwoelferkopf-1", "zwoelferkopf-2", "zwoelferkopf-3"], src:"DHV-Geländedatenbank"},
+ {name:"Krippenstein Landeplatz 1", lat:47.55373, lon:13.69664, alt:515, altApprox:true, sites:["krippenstein"], src:"DHV-Geländedatenbank"},
+ {name:"Krippenstein Landeplatz 2", lat:47.55088, lon:13.68014, alt:509, altApprox:true, sites:["krippenstein"], src:"DHV-Geländedatenbank"},
+ {name:"Spieljoch Landeplatz", lat:47.33881, lon:11.84597, alt:613, altApprox:true, sites:["spieljoch-1", "spieljoch-2"], src:"DHV-Geländedatenbank"},
+ {name:"Grünberg Landeplatz", lat:47.91586, lon:13.81212, alt:475, altApprox:true, sites:["gruenberg"], src:"DHV-Geländedatenbank"},
+ {name:"Stubnerkogel Landeplatz 1", lat:47.09634, lon:13.12273, alt:1097, altApprox:true, sites:["stubnerkogel-1", "stubnerkogel-2"], src:"DHV-Geländedatenbank"},
+ {name:"Melchboden Landeplatz", lat:47.18147, lon:11.87026, alt:607, altApprox:true, sites:["melchboden-1", "melchboden-2", "melchboden-3"], src:"DHV-Geländedatenbank"},
+ {name:"Perler Landeplatz", lat:47.18786, lon:11.86451, alt:601, altApprox:true, sites:["perler"], src:"DHV-Geländedatenbank"},
+ {name:"Penken Landeplatz Edenlehen", lat:47.16177, lon:11.85366, alt:645, altApprox:true, sites:["penken"], src:"DHV-Geländedatenbank"},
+ {name:"Finkenberg Landeplatz", lat:47.15385, lon:11.81911, alt:960, altApprox:true, sites:["finkenberg-1", "finkenberg-2"], src:"DHV-Geländedatenbank"},
+ {name:"Hinterhornalm Landeplatz", lat:47.32211, lon:11.56191, alt:878, altApprox:true, sites:["hinterhornalm-1", "hinterhornalm-2"], src:"DHV-Geländedatenbank"},
+ {name:"LP Hochplatte Piesenhausen", lat:47.76516, lon:12.4468, alt:525, sites:["hochplatte"], src:"DHV-Geländedatenbank", note:"Ausweichlandeplatz am Fuße der Hochplatte (DHV)."},
+ {name:"LP Hochplatte Wessner Hof", lat:47.76764, lon:12.45636, alt:525, sites:["hochplatte", "hochgern"], src:"DHV-Geländedatenbank"},
+ {name:"Balsberg Landeplatz", lat:47.72827, lon:12.4524, alt:480, sites:["balsberg", "hochgern"], src:"DHV-Geländedatenbank"},
+ {name:"Heuberg Landeplatz", lat:47.73834, lon:12.1611, alt:503, sites:["heuberg"], src:"DHV-Geländedatenbank"},
+ {name:"LP Sulzberg Brannenburg", lat:47.74413, lon:12.09618, alt:472, sites:["sulzberg"], src:"DHV-Geländedatenbank"},
+ {name:"Rampoldplatte Landeplatz", lat:47.7442, lon:12.09616, alt:480, sites:["rampoldplatte"], src:"DHV-Geländedatenbank"},
+ {name:"Froschsee Landeplatz", lat:47.7545, lon:12.6932, alt:771, sites:["froschsee"], src:"DHV-Geländedatenbank"},
+ {name:"LP Fürmannalm", lat:47.79988, lon:12.84188, alt:600, sites:["fuermannalm"], src:"DHV-Geländedatenbank"},
+ {name:"Jenner Landeplatz Brandnerfeld (Gleitschirm)", lat:47.59199, lon:12.99663, alt:635, sites:["jenner", "jenner-o", "jenner-mk"], src:"DHV-Geländedatenbank"},
+ {name:"Ettenberg/Marktschellenberg Landeplatz", lat:47.67247, lon:13.03486, alt:500, sites:["ettenberg"], src:"DHV-Geländedatenbank"},
+ {name:"Blomberg Landeplatz", lat:47.75008, lon:11.50528, alt:700, sites:["blomberg-o", "blomberg-n"], src:"DHV-Geländedatenbank"},
+ {name:"LP Wallberg", lat:47.67591, lon:11.77098, alt:755, sites:["wallberg", "wallberg-w", "wallberg-hm", "wallberg-k"], src:"DHV-Geländedatenbank"},
+ {name:"LP Wallberg a.d. Point", lat:47.70023, lon:11.75876, alt:755, sites:["wallberg", "wallberg-w", "wallberg-hm", "wallberg-k"], src:"DHV-Geländedatenbank"},
+ {name:"Ödberg Landeplatz", lat:47.74349, lon:11.77423, alt:795, sites:["oedberg"], src:"DHV-Geländedatenbank"},
+ {name:"Bucherhang Landeplatz", lat:47.69541, lon:11.72078, alt:820, sites:["bucherhang"], src:"DHV-Geländedatenbank"},
+ {name:"LP Jägerkamp Nagelspitz", lat:47.69223, lon:11.88678, alt:790, sites:["jaegerkamp"], src:"DHV-Geländedatenbank"},
+ {name:"LP Bayrischzell", lat:47.67076, lon:12.01681, alt:790, sites:["vogelsang-o", "vogelsang-w"], src:"DHV-Geländedatenbank"}
 ];
 
 const DIRN = ['N','NO','O','SO','S','SW','W','NW'];
@@ -579,35 +733,65 @@ function gustAt(H, h, ws){
   return Math.max(g10, ws*f);
 }
 /* Windrose: Ring = Eignung je Richtung für diesen Startplatz, Pfeile = erwarteter Wind je Stunde */
+/* Windrose: Ring = passt der Wind aus dieser Himmelsrichtung zum Startplatz? Pfeile = woher der Wind zur jeweiligen Stunde kommt */
+const DIR8 = ['N','NO','O','SO','S','SW','W','NW'];
+function sectorState(s, c){ const dd = Math.min(...s.dirs.map(d=>angDiff(d,c))); return dd<=45?'g':dd<=67.5?'y':'r'; }
+function roseGroups(s, i){
+  if (!wx || s.lic==='B') return [];
+  const day = rateDay(s,i,dayIdx), H = wx[i].hourly, out = [];
+  day.rs.forEach(r=>{ if (r.ws==null||r.wd==null) return;
+    const k = Math.round(r.wd/22.5)%16, hr = +H.time[r.h].slice(11,13), last = out[out.length-1];
+    if (last && last.k===k && last.h2===hr-1){ last.h2=hr; last.ws.push(r.ws); last.wd.push(r.wd); last.st=worst(last.st,r.st); }
+    else out.push({k, h1:hr, h2:hr, ws:[r.ws], wd:[r.wd], st:r.st});
+  });
+  out.forEach(g=>{ const v=g.wd.reduce((m,d)=>[m[0]+Math.sin(d*Math.PI/180),m[1]+Math.cos(d*Math.PI/180)],[0,0]);
+    g.dir=(Math.atan2(v[0],v[1])*180/Math.PI+360)%360; g.v=Math.round(g.ws.reduce((a,b)=>a+b,0)/g.ws.length); g.vmax=Math.round(Math.max(...g.ws)); });
+  return out;
+}
 function windRose(s, i, size, opt){
   opt = opt||{};
-  const R = size/2, ro = R-2, ri = R*(opt.mini?0.62:0.70), r0 = R*0.16, sv = v=>v.toFixed(1);
+  const big = size>=200, R = size/2, ro = R-(big?30:2), ri = ro-(big?26:opt.mini?7:16), sv = v=>v.toFixed(1);
   const P = (deg, r) => [R + r*Math.sin(deg*Math.PI/180), R - r*Math.cos(deg*Math.PI/180)];
-  const dirs = s.dirs; let o = '';
+  let o = '';
   for (let k=0;k<16;k++){
-    const c = k*22.5, dd = Math.min(...dirs.map(d=>angDiff(d,c)));
-    const col = dd<=45?'#2fbf71':dd<=67.5?'#f2c94c':dd>112.5?'#e8452c':'#6b7392';
-    const op = dd<=67.5?.9:dd>112.5?.45:.35;
+    const c = k*22.5, st = sectorState(s,c);
     const a=P(c-11.25,ro), b=P(c+11.25,ro), d=P(c+11.25,ri), e=P(c-11.25,ri);
-    o += `<path d="M${sv(a[0])} ${sv(a[1])} A${ro} ${ro} 0 0 1 ${sv(b[0])} ${sv(b[1])} L${sv(d[0])} ${sv(d[1])} A${ri} ${ri} 0 0 0 ${sv(e[0])} ${sv(e[1])}Z" fill="${col}" fill-opacity="${op}" stroke="#0b1433" stroke-width="1"/>`;
+    o += `<path d="M${sv(a[0])} ${sv(a[1])} A${ro} ${ro} 0 0 1 ${sv(b[0])} ${sv(b[1])} L${sv(d[0])} ${sv(d[1])} A${ri} ${ri} 0 0 0 ${sv(e[0])} ${sv(e[1])}Z" fill="${COL[st]}" fill-opacity="${st==='r'?.55:.95}" stroke="#0b1433" stroke-width="1"/>`;
   }
   o += `<circle cx="${R}" cy="${R}" r="${sv(ri)}" fill="#0b1433" stroke="#26325e"/>`;
-  if (!opt.mini) ['N','O','S','W'].forEach((n,k)=>{const q=P(k*90,(ro+ri)/2);o+=`<text x="${sv(q[0])}" y="${sv(q[1]+3.5)}" text-anchor="middle" font-size="10" font-weight="800" fill="#0b1433">${n}</text>`;});
-  let avg = null;
-  o += `<circle cx="${R}" cy="${R}" r="${sv(r0)}" fill="#141f47" stroke="#26325e"/>`;
-  if (wx && s.lic!=='B'){
-    const hs = hoursOfDay(dayIdx), H = wx[i].hourly, day = rateDay(s,i,dayIdx);
-    day.rs.forEach(r=>{ if (r.ws==null||r.wd==null) return;
-      const len = Math.max(6, Math.min(ri-r0-4, (ri-r0-4)*r.ws/35)), a = P(r.wd, ri-1), b = P(r.wd, ri-1-len);
-      o += `<line x1="${sv(a[0])}" y1="${sv(a[1])}" x2="${sv(b[0])}" y2="${sv(b[1])}" stroke="${COL[r.st]}" stroke-width="${opt.mini?1.6:2.2}" stroke-linecap="round" opacity=".9"/>`;
-    });
-    avg = avgWind(H, levelFor(s.alt), hs);
-    if (avg){ const tip=P(avg.wd, r0+1), l=P(avg.wd+(opt.mini?40:28), r0+(opt.mini?7:11)), m=P(avg.wd-(opt.mini?40:28), r0+(opt.mini?7:11));
-      o += `<path d="M${sv(tip[0])} ${sv(tip[1])} L${sv(l[0])} ${sv(l[1])} L${sv(m[0])} ${sv(m[1])}Z" fill="#eef1fb"/>`; }
+  if (!opt.mini){ const fs = big?13:9;
+    DIR8.forEach((n,k)=>{ const q=P(k*45, big?ro+14:(ro+ri)/2); o+=`<text x="${sv(q[0])}" y="${sv(q[1]+fs*0.36)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${big?'#eef1fb':'#0b1433'}">${n}</text>`; }); }
+  const gs = roseGroups(s,i);
+  gs.forEach(g=>{ const col = COL[g.st], w = big?3:opt.mini?1.8:2.4, tip = P(g.dir, ri*0.30), tail = P(g.dir, ri-2), hl = big?11:opt.mini?4:7;
+    const l = P(g.dir+(big?9:14), ri*0.30+hl), m = P(g.dir-(big?9:14), ri*0.30+hl);
+    o += `<line x1="${sv(tail[0])}" y1="${sv(tail[1])}" x2="${sv(tip[0])}" y2="${sv(tip[1])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><path d="M${sv(tip[0])} ${sv(tip[1])} L${sv(l[0])} ${sv(l[1])} L${sv(m[0])} ${sv(m[1])}Z" fill="${col}"/>`;
+    if (big){ const q0 = P(g.dir, ri*0.62), off = 30, q = [q0[0]+off*Math.cos(g.dir*Math.PI/180), q0[1]+off*Math.sin(g.dir*Math.PI/180)], lbl = (g.h1===g.h2?g.h1:g.h1+'–'+g.h2)+' h';
+      o += `<text x="${sv(q[0])}" y="${sv(q[1]-2)}" text-anchor="middle" font-size="11" font-weight="700" fill="#eef1fb" paint-order="stroke" stroke="#0b1433" stroke-width="3">${lbl}</text><text x="${sv(q[0])}" y="${sv(q[1]+11)}" text-anchor="middle" font-size="11" fill="#cfd6f2" paint-order="stroke" stroke="#0b1433" stroke-width="3">${g.v} km/h</text>`; }
+  });
+  if (!opt.mini && gs.length){
+    const all = gs.flatMap(g=>g.ws), v = Math.round(all.reduce((a,b)=>a+b,0)/all.length);
+    const main = gs.slice().sort((a,b)=>b.ws.length-a.ws.length)[0];
+    o += `<circle cx="${R}" cy="${R}" r="${sv(ri*0.30)}" fill="#141f47" stroke="#26325e"/>`;
+    o += `<text x="${R}" y="${R+(big?1:0)}" text-anchor="middle" font-size="${big?18:11}" font-weight="800" fill="#eef1fb">${v}</text><text x="${R}" y="${R+(big?15:9)}" text-anchor="middle" font-size="${big?10:7}" fill="#9aa6cf">km/h aus ${dir16(main.dir)}</text>`;
   }
-  if (avg && !opt.mini) o += `<text x="${R}" y="${R+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#eef1fb">${Math.round(avg.ws)}</text>`;
-  return `<svg class="rose" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Windrose ${esc(s.name)}">${o}</svg>`;
+  return `<svg class="rose" data-sid="${esc(s.id)}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="button" tabindex="0" aria-label="Windrose ${esc(s.name)} – antippen zum Vergrößern">${o}</svg>`;
 }
+function openRose(id){
+  const i = sites.findIndex(x=>x.id===id); if (i<0) return; const s = sites[i];
+  const gs = roseGroups(s,i), launches = launchesOf(s).map(l=>l.name).join(', ');
+  const rows = gs.map(g=>`<tr><td>${g.h1===g.h2?g.h1+' Uhr':g.h1+'–'+g.h2+' Uhr'}</td><td><span class="arrow" style="transform:rotate(${g.dir+180}deg)">↑</span> aus ${dir16(g.dir)}</td><td>${g.v}${g.vmax>g.v?' (bis '+g.vmax+')':''} km/h</td><td><span class="dot ${g.st}"></span> ${g.st==='g'?'passt':g.st==='y'?'grenzwertig':g.st==='r'?'nicht starten':'–'}</td></tr>`).join('');
+  $('roseBody').innerHTML = `<h3>${esc(s.name)} · ${s.alt} m</h3><p class="sub">${wx?esc(new Date(curDay()+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))+', '+esc($('win').value)+' Uhr':'Vorhersage lädt …'} · Startrichtung laut DHV: <b>${esc(s.dhvDirs||launches)}</b></p>
+  <div class="roseBig">${windRose(s,i,320)}</div>
+  ${rows?`<table class="rt"><tr><th>Zeit</th><th>Wind kommt</th><th>Stärke</th><th>Start</th></tr>${rows}</table>`:'<p class="sub">Keine Winddaten für diesen Tag.</p>'}
+  <div class="howto"><b>So liest du die Windrose</b>
+  <p><b>Farbiger Ring</b> – für jede Himmelsrichtung: Passt Wind <i>aus</i> dieser Richtung zum Startplatz? <span class="k g"></span>grün = Wind kommt von vorn auf den Start (Startrichtung ${esc(launches)}), <span class="k y"></span>gelb = schräg von vorn, <span class="k r"></span>rot = seitlich oder von hinten (Lee).</p>
+  <p><b>Pfeile</b> – die Vorhersage auf Starthöhe ${s.alt} m. Jeder Pfeil startet am Ring dort, <i>woher</i> der Wind kommt, und zeigt, wohin er weht. Stunden mit gleicher Richtung sind zusammengefasst. Pfeilfarbe = Ampel dieser Stunden (Wind, Böen, Höhenwind, Regen, Wolken, Föhn).</p>
+  <p><b>Mitte</b> – mittlere Windstärke im Zeitfenster und die häufigste Richtung.</p>
+  <p>Ein Pfeil im grünen Bereich heißt also: Der Wind steht für diesen Startplatz von vorn an.</p></div>`;
+  $('roseDlg').showModal();
+}
+document.addEventListener('click', e=>{ const r = e.target.closest && e.target.closest('svg.rose[data-sid]'); if (!r || r.closest('#roseDlg')) return; e.preventDefault(); e.stopPropagation(); openRose(r.dataset.sid); }, true);
+document.addEventListener('keydown', e=>{ if ((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches('svg.rose[data-sid]')){ e.preventDefault(); openRose(e.target.dataset.sid); } });
 function hourStrip(s, i){
   if (!wx || s.lic==='B') return '';
   const H = wx[i].hourly, day = rateDay(s,i,dayIdx);
@@ -660,8 +844,11 @@ function corridorPts(s, l){
 }
 
 /* ---------- Bewertung einer Stunde ---------- */
+const fmtMD = ([a,b]) => a.slice(3)+'.'+a.slice(0,2)+'.–'+b.slice(3)+'.'+b.slice(0,2)+'.';
+function siteBan(s, day){ if (!s.ban || !day) return ''; const md = day.slice(5); const hit = s.ban.find(([a,b])=>md>=a && md<=b); return hit ? 'Startverbot '+fmtMD(hit) : ''; }
 function rateHour(s, w, h, foehn, dirs){
   if (s.lic==='B') return {st:'o', why:['B-Lizenz erforderlich']};
+  const sb = siteBan(s, w.hourly.time[h].slice(0,10)); if (sb) return {st:'o', why:[sb]};
   const L = lim(), lv = levelFor(s.alt), H = w.hourly;
   const wa = windAt(H, h, s.alt), ws = wa.ws, wd = wa.wd;
   const g = gustAt(H, h, ws), h7 = H.wind_speed_700hPa[h], pr = H.precipitation[h], cl = H.cloud_cover_low[h];
@@ -708,6 +895,7 @@ function rateDay(s, i, d, dirs){
   const hs = hoursOfDay(d);
   const rs = hs.map(h=>({h, ...rateHour(s, wx[i], h, foehnAt(h), dirs)}));
   if (s.lic==='B') return {st:'o', rs, best:null, why:['B-Lizenz erforderlich']};
+  const sb = siteBan(s, dayKeys()[d]); if (sb) return {st:'o', rs, best:null, why:[sb]};
   const ng = rs.filter(r=>r.st==='g').length, ny = rs.filter(r=>r.st!=='r'&&r.st!=='o').length;
   const st = ng>=2?'g':ny>=2?'y':'r';
   const best = rs.find(r=>r.st==='g') || rs.find(r=>r.st==='y') || null;
@@ -1005,16 +1193,18 @@ function popupHtml(s, i){
   const nav = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}`;
   const burn = `https://burnair.cloud/?lat=${s.lat}&lng=${s.lon}&zoom=13`;
   return `<div class="pp"><h4>${esc(s.name)}</h4>
-   <div class="facts"><div><b>${s.alt} m</b><span>Starthöhe NN</span></div><div><b>${esc(launchesOf(s).map(l=>l.name).join(' / '))}</b><span>Startrichtung</span></div><div><b>${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</b><span>ab Traunstein</span></div></div>
-   <div class="roseBox">${windRose(s,i,150)}<p><b style="color:var(--ink)">Windrose ${esc(s.name)}</b><br>Ring: grün = passende Startrichtung, gelb = schräg, rot = Lee/Rückenwind.<br>Pfeile: erwarteter Wind je Stunde (${esc($('win').value)} Uhr) auf ${s.alt} m, Länge = Stärke, Farbe = Bewertung; weiß = Mittel${wx?'':' (lädt …)'}.</p></div>
+   <div class="facts"><div><b>${s.altApprox?'≈ ':''}${s.alt} m</b><span>Starthöhe NN${s.altApprox?' (Geländemodell)':''}</span></div><div><b>${esc(s.dhvDirs?s.dhvDirs.replace(/-/g,'–'):launchesOf(s).map(l=>l.name).join(' / '))}</b><span>Startrichtung${s.dhvDirs?' laut DHV':''}</span></div><div><b>${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</b><span>ab Traunstein</span></div></div>
+   <div class="roseBox">${windRose(s,i,150)}<p><b style="color:var(--ink)">Windrose – antippen zum Vergrößern</b><br>Ring grün = Wind von vorn auf den Start (DHV-Startrichtung ${esc(s.dhvDirs||launchesOf(s).map(l=>l.name).join(", "))}), gelb = schräg, rot = seitlich/von hinten.<br>Pfeile = woher der Wind auf ${s.alt} m kommt (${esc($('win').value)} Uhr), Farbe = Ampel.${wx?'':' (lädt …)'}</p></div>
    <div class="meta">${esc(s.reg)} · ${s.src?'Daten: '+esc(s.src):(s.ok?'Quelle geprüft':'<b style="color:#f2c94c">Startrichtung ungeprüft – im DHV-Verzeichnis prüfen</b>')}</div>
    ${wx&&day&&day.best&&day.best.ws!=null?`<div class="info"><b>Wind auf Starthöhe ${s.alt} m ab ${wx[i].hourly.time[day.best.h].slice(11,16)} Uhr:</b> ${Math.round(day.best.ws)} km/h aus ${dir16(day.best.wd)} · Böen ${Math.round(day.best.g)} km/h · Höhenwind 3000 m ${Math.round(day.best.h7)} km/h</div>`:''}
    ${day?`<div class="info"><b>${{g:'Passt',y:'Grenzwertig',r:'Nicht fliegen',o:'Ausgeschlossen'}[day.st]}</b> im gewählten Zeitfenster${day.best&&day.st!=='r'?' – beste Stunde '+wx[i].hourly.time[day.best.h].slice(11,16)+' Uhr':''}${day.why.length?' · '+esc(day.why.join(', ')):''}</div>`:''}
-   ${wx&&s.lic!=='B'?`<div class="meta" style="margin:4px 0">Startrichtungen &amp; Abflugkorridore:</div><div class="chips">${launchesOf(s).map(l=>{const r=rateDay(s,i,dayIdx,l.set);return `<span class="lc ${r.st}" title="${esc(r.why.join(', ')||'passt')}">${esc(l.name||dirName(l.dir))} ${Math.round(((l.dir%360)+360)%360)}°</span>`}).join('')}</div>`:''}
+   ${wx&&s.lic!=='B'?`<div class="meta" style="margin:4px 0">Ampel je Startrichtung (Wind muss von dort kommen):</div><div class="chips">${launchesOf(s).map(l=>{const r=rateDay(s,i,dayIdx,l.set);return `<span class="lc ${r.st}" title="${esc(r.why.join(', ')||'passt')}">Start nach ${esc(l.name||dirName(l.dir))}</span>`}).join('')}</div>`:''}
    ${wx&&s.lic!=='B'?(()=>{const td=thermDay(s,i);if(!td)return '<div class="meta">Thermik: keine Modelldaten.</div>';const b=td.best,H=wx[i].hourly;return `<div class="info" style="border-left:3px solid ${THERM}"><b>Thermik (Schätzung):</b> ${THN[b.cls]}${b.cls?` · ${H.time[td.from].slice(11,13)}–${H.time[td.to].slice(11,13)} Uhr · Steigen ≈ ${b.wst.toFixed(1).replace('.',',')} m/s · ${b.cu?'Wolkenbasis':'Obergrenze'} ≈ ${Math.round(b.top/50)*50} m`:` · Obergrenze ≈ ${Math.round(b.top/50)*50} m, Sonnenhöhe max. ${Math.round(Math.max(...td.rs.map(r=>r.sun.el)))}°`}${b.snow?' · Schneedecke dämpft':''}</div>`})():''}
    ${(s.lands&&s.lands.length>1)?`<div class="meta">Weitere Landeplätze: ${esc(s.lands.slice(1).map(l=>l.name+(l.alt?' ('+l.alt+' m)':'')).join(', '))}</div>`:''}
    ${s.land?(()=>{const w=landWind(i);const L0=s.lands&&s.lands[0];return `<div class="info"><b>Landeplatz:</b> ${esc(s.land[2])}${L0&&L0.alt?' ('+L0.alt+' m, Höhendifferenz '+(s.alt-L0.alt)+' m)':''}${w?(w.ws<5?' · Schwachwind – Landerichtung am Windsack festlegen':' · Endanflug heute etwa Richtung '+dir16(w.wd)+' (Modellwind ~1000 m: '+Math.round(w.ws)+' km/h aus '+dir16(w.wd)+')'):''}${packs[landKey(s)]?' · Abbauplatz gesetzt':''}</div>`})():''}
    ${s.warn?`<div class="warn">${esc(s.warn)}</div>`:''}
+   ${siteBan(s,curDay())?`<div class="warn"><b>${esc(siteBan(s,curDay()))} – am gewählten Tag kein Start erlaubt.</b></div>`:''}
+   ${s.altApprox?`<div class="info"><b>Höhe ≈ ${s.alt} m:</b> Koordinaten aus der DHV-Geländedatenbank, Höhe aus dem Geländemodell (Copernicus-DEM 90 m über Open-Meteo). Geprüft an 38 Startplätzen mit DHV-Höhe: Abweichung im Mittel 6–7 m, an Gipfeln bis etwa 60 m.</div>`:''}
    ${s.win?`<div class="${s.win.skiBan||(wx&&liftNote(s,dayKeys()[dayIdx]))?'warn':'info'}"><b>Winterbetrieb:</b> ${wx&&liftNote(s,dayKeys()[dayIdx])?'<b>'+esc(liftNote(s,dayKeys()[dayIdx]))+'.</b> ':''}${esc(s.win.lift||'')} ${esc(s.win.ski||'')}</div>`:''}
    ${s.info?`<div class="info">${esc(s.info)}</div>`:''}
    <div class="meta">Zugang: ${esc(s.access||'–')} · ${esc(lic)}</div>
@@ -1147,8 +1337,8 @@ function renderMain(){
     const sub = day.st==='o' ? 'B-Lizenz erforderlich' : day.why.length ? day.why.join(' · ') : 'Wind, Richtung und Föhn im Rahmen';
     const ln = liftNote(s, dayKeys()[dayIdx]);
     const chips = s.lic==='B' ? '' : launchesOf(s).map(l=>`<span class="lc ${rateDay(s,i,dayIdx,l.set).st}">${esc(l.name||dirName(l.dir))}</span>`).join('');
-    const wtag = ln ? `<span class="tag w">${esc(ln)}</span>` : s.win&&s.win.skiBan ? `<span class="tag w">${esc(s.win.skiTag||'Kein Start bei Skibetrieb')}</span>` : '';
-    return `<button class="site${day.st==='g'?' flysite':''}" data-id="${esc(s.id)}"><span class="dot ${day.st}${day.st==='g'?' blink':''}"></span><b>${esc(s.name)}</b><em>${esc(bt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</em><small><b class="alt">Start ${s.alt} m</b> · ${esc(launchesOf(s).map(l=>l.name).join('/'))} · ${esc(s.reg)}${s.ok?'':' · <span style="color:#f2c94c">ungeprüft</span>'}${day.best&&day.best.ws!=null?' · Wind Starthöhe '+Math.round(day.best.ws)+' km/h '+dir16(day.best.wd):''} — ${esc(sub)}${wtag}</small>${chips?`<span class="chips">${chips}</span>`:''}${hourStrip(s,i)}</button>`;
+    const sbn = siteBan(s,curDay()), wtag = sbn ? `<span class="tag w">${esc(sbn)}</span>` : ln ? `<span class="tag w">${esc(ln)}</span>` : s.win&&s.win.skiBan ? `<span class="tag w">${esc(s.win.skiTag||'Kein Start bei Skibetrieb')}</span>` : '';
+    return `<button class="site${day.st==='g'?' flysite':''}" data-id="${esc(s.id)}"><span class="dot ${day.st}${day.st==='g'?' blink':''}"></span><b>${esc(s.name)}</b><em>${esc(bt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</em><small><b class="alt">Start ${s.altApprox?'≈ ':''}${s.alt} m</b> · ${esc(launchesOf(s).map(l=>l.name).join('/'))} · ${esc(s.reg)}${s.ok?'':' · <span style="color:#f2c94c">ungeprüft</span>'}${day.best&&day.best.ws!=null?' · Wind Starthöhe '+Math.round(day.best.ws)+' km/h '+dir16(day.best.wd):''} — ${esc(sub)}${wtag}</small>${chips?`<span class="chips">${chips}</span>`:''}${hourStrip(s,i)}</button>`;
   };
   rated.sort((a,b)=>RANK[a.day.st]-RANK[b.day.st] || km(HOME.lat,HOME.lon,a.s.lat,a.s.lon)-km(HOME.lat,HOME.lon,b.s.lat,b.s.lon));
   $('list').innerHTML = BANDS.map(b=>{
@@ -1163,15 +1353,17 @@ function renderMain(){
 async function load(){
   $('status').textContent = 'Lade Wetterdaten …';
   const pts = sites.concat(REF.map(r=>({lat:r.lat,lon:r.lon,alt:null})));
-  const q = new URLSearchParams({
-    latitude: pts.map(p=>p.lat.toFixed(4)).join(','),
-    longitude: pts.map(p=>p.lon.toFixed(4)).join(','),
-    hourly: HOURLY.join(','), timezone:'Europe/Berlin', forecast_days:'5', wind_speed_unit:'kmh', models: curModel().id
-  });
-  try{
+  /* in Paketen zu je 45 Orten laden – kleinere Antworten, schneller am Handy */
+  const chunks = []; for (let k=0;k<pts.length;k+=45) chunks.push(pts.slice(k,k+45));
+  const get = async ch => { const q = new URLSearchParams({
+      latitude: ch.map(p=>p.lat.toFixed(4)).join(','), longitude: ch.map(p=>p.lon.toFixed(4)).join(','),
+      hourly: HOURLY.join(','), timezone:'Europe/Berlin', forecast_days:'5', wind_speed_unit:'kmh', models: curModel().id });
     const r = await fetch('https://api.open-meteo.com/v1/forecast?'+q);
     if (!r.ok) throw new Error('HTTP '+r.status);
-    let data = await r.json(); if (!Array.isArray(data)) data=[data];
+    const d = await r.json(); return Array.isArray(d) ? d : [d]; };
+  try{
+    let data = (await Promise.all(chunks.map(get))).flat();
+    if (data.length !== pts.length) throw new Error('unvollständige Antwort');
     wx = data.slice(0, sites.length); refWx = data.slice(sites.length); NB = {}; loadStamp = Date.now();
     const now = new Date();
     $('status').textContent = 'Prognose geladen '+now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr · Open-Meteo · '+curModel().name;
