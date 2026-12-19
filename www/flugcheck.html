@@ -307,21 +307,21 @@ const BASE_SITES = [
   info:'DHV-Datenbank: Startplatz Süd, 1545 m NN, Startrichtung S.',
   win:{lift:'Skisaison ca. Anfang Dez. bis Ende März, Bahn ca. 8:15–16:30.', ski:'Skigebiet: im Winter auf die Loipe im Landebereich achten (DHV); Pistenregeln am Start beim Verein erfragen.'},
   links:[['DHV-Gelände Brauneck','https://service.dhv.de/db2/details.php?qi=glp_details&item=612']]},
- {id:'brauneck-n', name:'Brauneck Gipfel Nord (Rampe)', reg:'Lenggries · DE', lat:47.66414, lon:11.52447, alt:1555, dirs:[0,337,22], lic:'A', ok:true, src:'DHV',
-  access:'Brauneckbahn', land:[47.67952,11.55445,'Landeplatz Lenggries'], warn:'Flugverbot bei Föhn!',
-  info:'DHV-Datenbank: Gipfel Nord, 1555 m NN, Startrichtung N (Rampe).',
+ {id:'brauneck-n', name:'Brauneck Gipfel Nord (Rampe)', reg:'Lenggries · DE', lat:47.66414, lon:11.52447, alt:1555, dirs:[0], lic:'A', ok:true, src:'DHV (zweimal geprüft)',
+  access:'Brauneckbahn, ca. 10 min Fußweg', warn:'Flugverbot bei Föhn! Kurze Naturrampe: entschiedener Startlauf nötig, kein Startabbruch möglich (paragliding365). Nordseite Richtung Benediktenwand mit mindestens 150 m Höhe überfliegen (Wildschutz).',
+  info:'DHV-Datenbank: Startplatz Gipfel Nord, 1555 m NN, Startrichtung N, Rampe. Gleitschirme 1- und 2-sitzig / Schulung „einfach“ – damit auch mit A-Schein (beschränkter Luftfahrerschein) zugelassen.',
   win:{lift:'Skisaison ca. Anfang Dez. bis Ende März.', ski:'Skigebiet – Pistenregeln beim Verein erfragen.'},
   links:[['DHV-Gelände Brauneck','https://service.dhv.de/db2/details.php?qi=glp_details&item=612']]},
- {id:'zwiesel-bgl', name:'Zwieselalm Hauptstartplatz (Staufen)', reg:'Bad Reichenhall · DE', lat:47.74755, lon:12.81459, alt:1380, dirs:[180,157,202], lic:'?', ok:true, src:'DHV',
-  access:'Nur zu Fuß (Hike & Fly)', info:'DHV-Datenbank Mittelstaufen-Zwieselalm: Hauptstartplatz Zwieselalm, 1380 m NN, Startrichtung S.',
+ {id:'zwiesel-bgl', name:'Zwieselalm Hauptstartplatz (Staufen)', reg:'Bad Reichenhall · DE', lat:47.74755, lon:12.81459, alt:1380, dirs:[180,157,202], lic:'A', ok:true, src:'DHV (zweimal geprüft)',
+  access:'Nur zu Fuß (Hike & Fly)', info:'DHV-Datenbank Mittelstaufen-Zwieselalm: Hauptstartplatz Zwieselalm, 1380 m NN, Startrichtung S. Gleitschirme nur 1-sitzig, mit beschränktem Luftfahrerschein (A-Schein) erlaubt. Outdooractive: Almwiese östlich der Zwieselalm, Startrichtung SO bis SW.',
   win:{lift:'Keine Bahn.', ski:'Kein Skigebiet – Aufstieg bei Schnee/Eis prüfen.'},
   links:[['DHV-Gelände Mittelstaufen-Zwieselalm','https://service.dhv.de/db2/details.php?qi=glp_details&item=343']]},
- {id:'bartelmahd', name:'Bartelmahd (Staufen)', reg:'Bad Reichenhall · DE', lat:47.75087, lon:12.83701, alt:1430, dirs:[180,157,202], lic:'?', ok:true, src:'DHV',
-  access:'Nur zu Fuß (Hike & Fly)', info:'DHV-Datenbank: Startplatz Bartelmahd, 1430 m NN, Startrichtung S.',
+ {id:'bartelmahd', name:'Bartelmahd (Staufen)', reg:'Bad Reichenhall · DE', lat:47.75087, lon:12.83701, alt:1430, dirs:[180,157,202], lic:'A', ok:true, src:'DHV (zweimal geprüft)',
+  access:'Nur zu Fuß (Hike & Fly)', info:'DHV-Datenbank: Startplatz Bartelmahd, 1430 m NN, Startrichtung S. Gleitschirme nur 1-sitzig, mit beschränktem Luftfahrerschein (A-Schein) erlaubt.',
   win:{lift:'Keine Bahn.', ski:'Kein Skigebiet.'},
   links:[['DHV-Gelände Mittelstaufen-Zwieselalm','https://service.dhv.de/db2/details.php?qi=glp_details&item=343']]},
- {id:'mittelstaufen', name:'Mittelstaufen', reg:'Bad Reichenhall · DE', lat:47.75537, lon:12.83306, alt:1657, dirs:[180,157,202], lic:'?', ok:true, src:'DHV',
-  access:'Ca. 2 h Aufstieg zu Fuß', warn:'Felsiger, steiler Startplatz (DHV).', info:'DHV-Datenbank: Startplatz Mittelstaufen, 1657 m NN, Startrichtung S.',
+ {id:'mittelstaufen', name:'Mittelstaufen', reg:'Bad Reichenhall · DE', lat:47.75537, lon:12.83306, alt:1657, dirs:[180,157,202], lic:'A', ok:true, src:'DHV (zweimal geprüft)',
+  access:'Ca. 2 h Aufstieg zu Fuß', warn:'Felsiger, steiler Startplatz (DHV).', info:'DHV-Datenbank: Startplatz Mittelstaufen, 1657 m NN, Startrichtung S. Gleitschirme nur 1-sitzig, mit beschränktem Luftfahrerschein (A-Schein) erlaubt.',
   win:{lift:'Keine Bahn.', ski:'Kein Skigebiet – Winteraufstieg alpin.'},
   links:[['DHV-Gelände Mittelstaufen-Zwieselalm','https://service.dhv.de/db2/details.php?qi=glp_details&item=343']]},
  {id:'rauschberg-n', name:'Rauschberg Nord (Rampe)', reg:'Ruhpolding · DE', lat:47.73306, lon:12.68556, alt:1650, dirs:[0,337,22], lic:'?', ok:true, src:'DHV',
@@ -439,10 +439,10 @@ const BASE_SITES = [
   info:'DHV-Datenbank: Startplatz 1, 1505 m NN, Startrichtung NW–NO. Ein weiterer Startplatz Richtung Osten ist über einen kleinen Abstieg Richtung Nordosten erreichbar.',
   win:{lift:'Seilbahn Winter 20.11.2026–31.03.2027 täglich 9–16 Uhr.', closed:[['2027-01-07','2027-01-29','Revision']], ski:'Seit 2019 keine Pisten mehr – keine Konflikte mit Skibetrieb.'},
   links:[['DHV-Gelände Zwölferhorn','https://service.dhv.de/db2/details.php?qi=glp_details&item=1424'],['Zwölferhorn-Seilbahn','https://www.zwoelferhorn.at']]},
- {id:'zwieselalm', name:'Zwieselalm (Gosau)', reg:'Gosau · AT', lat:47.53875, lon:13.47703, alt:1568, dirs:[180,225,45], lic:'?', ok:true, src:'DHV',
-  access:'Bergbahn Dachstein West (Zwieselalm), nur Gleitschirm', land:[47.54452,13.50276,'Landeplatz 1 Hintertal'],
-  warn:'Kein behördlich genehmigter Startplatz – Starten und Landen wird von Grundbesitzern und Liftgesellschaft nur toleriert (DHV).',
-  info:'DHV-Datenbank: Startplatz 1568 m NN, Startrichtungen S, SW, NO.',
+ {id:'zwieselalm', name:'Zwieselalm (Gosau)', reg:'Gosau · AT', lat:47.53875, lon:13.47703, alt:1568, dirs:[45], lic:'?', ok:false, src:'DHV – Startrichtungen widersprüchlich',
+  access:'Bergbahn Dachstein West (Zwieselalm), nur Gleitschirm',
+  warn:'Startrichtung ungeklärt: Der DHV nennt im Startplatz-Feld S, SW, NO, in der Geländebeschreibung NW, N, NO, SO. Die App bewertet deshalb nur NO (in beiden Angaben enthalten) – Startrichtung vor Ort klären. Kein behördlich genehmigter Startplatz, Starten und Landen wird nur toleriert.',
+  info:'DHV-Datenbank: Startplatz 1568 m NN. Bei unfliegbaren Bedingungen ist die Talfahrt kostenlos (DHV).',
   win:{lift:'Dachstein West: durchgehender Skibetrieb im Winter.', ski:'Start im Skigebiet – Regeln vor Ort erfragen.'},
   links:[['DHV-Gelände Zwieselalm','https://service.dhv.de/db2/details.php?qi=glp_details&item=1420']]},
  {id:'schmitten-1', name:'Schmittenhöhe Startplatz 1 (Areit)', reg:'Zell am See · AT', lat:47.32303, lon:12.73692, alt:1869, dirs:[157,135,180], lic:'?', ok:true, src:'DHV',
@@ -462,12 +462,18 @@ const BASE_SITES = [
 /* ---------- Landeplätze (Quelle je Eintrag) ---------- */
 const DHVU = n => 'https://service.dhv.de/db2/details.php?qi=glp_details&item='+n;
 const LANDINGS = [
- {name:'Landeplatz Laubau', lat:47.7250, lon:12.6567, sites:['unternberg','unternberg-s','unternberg-600'], src:'DHV', url:DHVU(336)},
- {name:'Landeplatz Fischerwirt', lat:47.75214, lon:12.66556, sites:['rauschberg-n','rauschberg-w','rauschberg-so'], src:'DHV/DCB', url:DHVU(335)},
+ {name:'Landeplatz Bärngschwendt', lat:47.74444, lon:12.62611, alt:714, sites:['unternberg','unternberg-s','unternberg-600'], src:'DHV-Datenbank', url:DHVU(336)},
+ {name:'Notlandeplatz Laubau', lat:47.72500, lon:12.65667, alt:700, sites:['unternberg','unternberg-s','unternberg-600'], allow:[['08-01','12-31']], src:'DHV-Datenbank und DHV-Gutachten (übereinstimmend)', url:DHVU(336),
+  note:'Nur Notlandeplatz. Aus Naturschutzgründen nur vom 1.8. bis 31.12. anfliegen. Kein Flugauftrag für Schüler, Landeplatz vorher besichtigen, enges Tal – Turbulenzen. Landerichtung NO bzw. SW.'},
+ {name:'Landeplatz Fischerwirt', lat:47.75214, lon:12.66556, alt:690, sites:['rauschberg-n','rauschberg-w','rauschberg-so'], src:'DHV-Datenbank', url:DHVU(335)},
+ {name:'Landeplatz Grashof West', lat:47.74750, lon:12.66194, alt:660, sites:['rauschberg-n','rauschberg-w','rauschberg-so'], src:'DHV-Datenbank', url:DHVU(335),
+  note:'50 m Abstand zur Straße (horizontal und vertikal). Golfbetrieb beachten, nicht im Wasserschutzgebiet parken, auf Piloten vom Unternberg achten. Vorher besichtigen.'},
+ {name:'Landeplatz Grashof Ost', lat:47.74592, lon:12.66378, alt:656, sites:['rauschberg-n','rauschberg-w','rauschberg-so'], ban:[['04-01','06-15']], src:'DHV-Datenbank', url:DHVU(335),
+  note:'Landeverbot 1.4.–15.6. (erster Aufwuchs). Sonst wie Grashof West: 50 m Abstand zur Straße, Golfbetrieb beachten.'},
  {name:'Landeplatz Hochries', lat:47.77514, lon:12.22894, sites:['hochries-n','hochries-w','hochries-s'], src:'DHV', url:DHVU(613)},
  {name:'Landeplatz Aschau (Freibad)', lat:47.78200, lon:12.33340, alt:600, sites:['kampen-o','kampen-u'], src:'Kampenwandflieger', url:'https://www.kampenwand.de',
   note:'Vorgeschrieben: Wiese südlich des Hochseilgartens am Freibad. Großer Windsack auf dem Hochseilgarten. Nur genau auf dem Landeplatz landen.'},
- {name:'Predigtstuhl Weitwiese', lat:47.72188, lon:12.85636, alt:470, sites:['predigtstuhl'], src:'DHV', url:DHVU(341),
+ {name:'Predigtstuhl Weitwiese', lat:47.72188, lon:12.85636, alt:470, sites:['predigtstuhl','zwiesel-bgl','bartelmahd','mittelstaufen'], src:'DHV (für Staufen-Starts: Outdooractive „wenn möglich Weitwiese“)', url:DHVU(341),
   note:'Groß und hindernisfrei, Windsack im Baum. An thermisch aktiven Tagen an allen Landeplätzen stärkerer Ostwind (DHV).'},
  {name:'Predigtstuhl Streitbichel', lat:47.71915, lon:12.88168, alt:508, sites:['predigtstuhl'], src:'DHV', url:DHVU(341)},
  {name:'Landeplatz Lenggries (Brauneck)', lat:47.67952, lon:11.55445, alt:700, sites:['brauneck','brauneck-n'], src:'DHV', url:DHVU(612),
@@ -484,7 +490,7 @@ const LANDINGS = [
  {name:'Gaisberg Hauptlandeplatz Guggenthal', lat:47.81797, lon:13.10208, alt:618, sites:['gaisberg-1','gaisberg-2','gaisberg-3'], src:'DHV', url:DHVU(1298),
   note:'Beliebteste Landewiese am Nordfuß, von allen Startplätzen erreichbar. (Glasenbach nur für Drachen.)'},
  {name:'Zwölferhorn Landeplatz St. Gilgen', lat:47.76736, lon:13.35828, alt:601, sites:['zwoelferhorn'], src:'DHV', url:DHVU(1424), note:'Große, leicht abfallende Wiese oberhalb der Tourismusinformation.'},
- {name:'Zwieselalm Landeplatz 1', lat:47.54452, lon:13.50276, alt:750, sites:['zwieselalm'], src:'DHV', url:DHVU(1420)},
+ {name:'Zwieselalm Landeplatz (Hintertal)', lat:47.55644, lon:13.51686, alt:760, sites:['zwieselalm'], src:'DHV-Datenbank, bestätigt durch spedmo', url:DHVU(1420), note:'Nähe Bäckerei/Sägewerk „Urstöger“ im Ortsteil Hintertal. Landen wird nur toleriert.'},
  {name:'Schmittenhöhe Landeplatz Fürth', lat:47.28686, lon:12.74586, alt:759, sites:['schmitten-1','schmitten-2'], src:'DHV', url:DHVU(1269),
   note:'Große Wiese beim Gasthof Schett. Flugplatz Zell am See in der Nähe – vorgeschriebene Höhen einhalten.'}
 ];
@@ -794,14 +800,22 @@ function drawPack(ld){
   }
 }
 let packMode = null;
+const curDay = () => (wx ? dayKeys()[dayIdx] : new Date().toISOString().slice(0,10));
+function landClosed(ld, day){
+  const md = day.slice(5);
+  if (ld.allow && !ld.allow.some(([a,b])=>md>=a && md<=b)) return 'gesperrt (nur '+ld.allow.map(([a,b])=>a.slice(3)+'.'+a.slice(0,2)+'.–'+b.slice(3)+'.'+b.slice(0,2)+'.').join(', ')+')';
+  if (ld.ban && ld.ban.some(([a,b])=>md>=a && md<=b)) return 'gesperrt ('+ld.ban.map(([a,b])=>a.slice(3)+'.'+a.slice(0,2)+'.–'+b.slice(3)+'.'+b.slice(0,2)+'.').join(', ')+')';
+  return '';
+}
 function drawLanding(ld){
+  const shut = landClosed(ld, curDay());
   const ss = ld.sites.map(id=>sites.find(x=>x.id===id)).filter(Boolean);
   const dh = ss.length ? ss.map(x=>x.alt).filter((v,k,a)=>a.indexOf(v)===k).map(a=>ld.alt?a-ld.alt:null).filter(v=>v!=null) : [];
   const m = L.marker([ld.lat, ld.lon],{icon:L.divIcon({className:'',iconSize:[24,24],iconAnchor:[12,12],
-    html:`<div style="width:24px;height:24px;border-radius:50%;background:${LANDC};color:#fff;font:800 13px/24px sans-serif;text-align:center;border:2px solid #0b1433">L</div>`})}).addTo(landLyr);
-  m.bindTooltip(`<b>${esc(ld.name)}</b>${ld.alt?' · '+ld.alt+' m':''}`,{className:'volt',direction:'top',offset:[0,-10]});
+    html:`<div style="width:24px;height:24px;border-radius:50%;background:${shut?'#6b7392':LANDC};color:#fff;font:800 13px/24px sans-serif;text-align:center;border:2px solid #0b1433;${shut?'text-decoration:line-through':''}">L</div>`})}).addTo(landLyr);
+  m.bindTooltip(`<b>${esc(ld.name)}</b>${ld.alt?' · '+ld.alt+' m':''}${shut?' · <b style="color:#e8452c">'+esc(shut)+'</b>':''}`,{className:'volt',direction:'top',offset:[0,-10]});
   m.bindPopup(`<div class="pp"><h4>${esc(ld.name)}</h4><div class="facts"><div><b>${ld.alt?ld.alt+' m':'–'}</b><span>Höhe NN</span></div><div><b>${dh.length?Math.min(...dh)+'–'+Math.max(...dh)+' m':'–'}</b><span>Höhendifferenz</span></div></div>
-    ${ld.note?`<div class="info">${esc(ld.note)}</div>`:''}<div class="meta">Für: ${esc(ss.map(x=>x.name).join(', '))}</div><div class="meta">Quelle: ${esc(ld.src)}</div>
+    ${shut?`<div class="warn"><b>Am gewählten Tag ${esc(shut)}.</b></div>`:''}${ld.note?`<div class="info">${esc(ld.note)}</div>`:''}<div class="meta">Für: ${esc(ss.map(x=>x.name).join(', '))}</div><div class="meta">Quelle: ${esc(ld.src)}</div>
     <div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${ld.lat},${ld.lon}" target="_blank" rel="noopener">Route</a>${ld.url?`<a href="${esc(ld.url)}" target="_blank" rel="noopener">Quelle</a>`:''}</div></div>`,{maxWidth:320});
 }
 /* Sonnenstand (Näherung) für Breite/Länge und lokale Zeit "YYYY-MM-DDTHH:MM" (Europe/Berlin) */
@@ -942,7 +956,7 @@ function render(){
   Object.values(markers).forEach(m=>map.removeLayer(m));
   landLayer.clearLayers(); corrLayer.clearLayers(); voltLayer.clearLayers(); leeLayer.clearLayers(); packLayer.clearLayers(); landLyr.clearLayers(); thermLayer.clearLayers();
   const doneLee = [];
-  LANDINGS.forEach(ld=>{ const i = sites.findIndex(x=>ld.sites.includes(x.id)); if (i<0) return; drawLanding(ld); drawVolte(ld,i); drawPack(ld); });
+  LANDINGS.forEach(ld=>{ const i = sites.findIndex(x=>ld.sites.includes(x.id)); if (i<0) return; drawLanding(ld); if (!landClosed(ld, curDay())){ drawVolte(ld,i); drawPack(ld); } });
   for (const k in markers) delete markers[k];
   const rated = sites.map((s,i)=>({s,i,day: wx?rateDay(s,i,dayIdx):{st:'o',why:[],best:null}}));
   rated.forEach(({s,i,day})=>{
