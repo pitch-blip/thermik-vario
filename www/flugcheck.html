@@ -459,12 +459,43 @@ const BASE_SITES = [
   links:[['DHV-Gelände Schmittenhöhe','https://service.dhv.de/db2/details.php?qi=glp_details&item=1269']]}
 ];
 
+/* ---------- Landeplätze (Quelle je Eintrag) ---------- */
+const DHVU = n => 'https://service.dhv.de/db2/details.php?qi=glp_details&item='+n;
+const LANDINGS = [
+ {name:'Landeplatz Laubau', lat:47.7250, lon:12.6567, sites:['unternberg','unternberg-s','unternberg-600'], src:'DHV', url:DHVU(336)},
+ {name:'Landeplatz Fischerwirt', lat:47.75214, lon:12.66556, sites:['rauschberg-n','rauschberg-w','rauschberg-so'], src:'DHV/DCB', url:DHVU(335)},
+ {name:'Landeplatz Hochries', lat:47.77514, lon:12.22894, sites:['hochries-n','hochries-w','hochries-s'], src:'DHV', url:DHVU(613)},
+ {name:'Landeplatz Aschau (Freibad)', lat:47.78200, lon:12.33340, alt:600, sites:['kampen-o','kampen-u'], src:'Kampenwandflieger', url:'https://www.kampenwand.de',
+  note:'Vorgeschrieben: Wiese südlich des Hochseilgartens am Freibad. Großer Windsack auf dem Hochseilgarten. Nur genau auf dem Landeplatz landen.'},
+ {name:'Predigtstuhl Weitwiese', lat:47.72188, lon:12.85636, alt:470, sites:['predigtstuhl'], src:'DHV', url:DHVU(341),
+  note:'Groß und hindernisfrei, Windsack im Baum. An thermisch aktiven Tagen an allen Landeplätzen stärkerer Ostwind (DHV).'},
+ {name:'Predigtstuhl Streitbichel', lat:47.71915, lon:12.88168, alt:508, sites:['predigtstuhl'], src:'DHV', url:DHVU(341)},
+ {name:'Landeplatz Lenggries (Brauneck)', lat:47.67952, lon:11.55445, alt:700, sites:['brauneck','brauneck-n'], src:'DHV', url:DHVU(612),
+  note:'Auf weiteren, auch motorisierten Flugverkehr achten; im Winter Loipe im Landebereich beachten.'},
+ {name:'Kössen Landeplatz 1 (Fliegerbar)', lat:47.65660, lon:12.41998, alt:602, sites:['koessen-w','koessen-n'], src:'DHV', url:DHVU(1311), note:'Großer Landeplatz hinter der Fliegerbar.'},
+ {name:'Kössen Landeplatz 2 (Talstation)', lat:47.65339, lon:12.42281, alt:612, sites:['koessen-w','koessen-n'], src:'DHV', url:DHVU(1311), note:'Kleiner Landeplatz neben der Talstation.'},
+ {name:'Hohe Salve Landeplatz Söll', lat:47.50046, lon:12.19417, alt:697, sites:['hohesalve-1','hohesalve-2','hohesalve-3'], src:'DHV', url:DHVU(1309),
+  note:'Nur diesen offiziellen Landeplatz nutzen (ca. 500 m von der Talstation Söll, Windfahne). Stromleitung und Traktoren beachten, nur südlich des Weges landen.'},
+ {name:'Hohe Salve Landeplatz Hopfgarten', lat:47.44675, lon:12.15682, alt:602, sites:['hohesalve-1','hohesalve-2','hohesalve-3'], src:'DHV', url:DHVU(1309), note:'Schmal, aber lang, unterhalb der B 170.'},
+ {name:'Choralpe Landeplatz', lat:47.42853, lon:12.21246, alt:782, sites:['choralpe-1','choralpe-2','choralpe-3'], src:'DHV', url:DHVU(1208), note:'Groß, direkt gegenüber der Talstation hinter dem Parkplatz.'},
+ {name:'Hahnenkamm Landeplatz 1', lat:47.44289, lon:12.38681, alt:791, sites:['hahnenkamm-1','hahnenkamm-2'], src:'DHV', url:DHVU(1425), note:'Klein und schwer anzufliegen, im Ort südlich der Talstation.'},
+ {name:'Hahnenkamm Landeplatz 2', lat:47.44118, lon:12.39016, alt:791, sites:['hahnenkamm-1','hahnenkamm-2'], src:'DHV', url:DHVU(1425), note:'Klein und schwer anzufliegen.'},
+ {name:'Bischling Landeplatz', lat:47.45923, lon:13.26994, alt:932, sites:['bischling-o','bischling-s','bischling-w'], src:'DHV', url:DHVU(1391)},
+ {name:'Gaisberg Hauptlandeplatz Guggenthal', lat:47.81797, lon:13.10208, alt:618, sites:['gaisberg-1','gaisberg-2','gaisberg-3'], src:'DHV', url:DHVU(1298),
+  note:'Beliebteste Landewiese am Nordfuß, von allen Startplätzen erreichbar. (Glasenbach nur für Drachen.)'},
+ {name:'Zwölferhorn Landeplatz St. Gilgen', lat:47.76736, lon:13.35828, alt:601, sites:['zwoelferhorn'], src:'DHV', url:DHVU(1424), note:'Große, leicht abfallende Wiese oberhalb der Tourismusinformation.'},
+ {name:'Zwieselalm Landeplatz 1', lat:47.54452, lon:13.50276, alt:750, sites:['zwieselalm'], src:'DHV', url:DHVU(1420)},
+ {name:'Schmittenhöhe Landeplatz Fürth', lat:47.28686, lon:12.74586, alt:759, sites:['schmitten-1','schmitten-2'], src:'DHV', url:DHVU(1269),
+  note:'Große Wiese beim Gasthof Schett. Flugplatz Zell am See in der Nähe – vorgeschriebene Höhen einhalten.'}
+];
+
 const DIRN = ['N','NO','O','SO','S','SW','W','NW'];
 const PROF = {ein:{w:12,g:22,h:22,f:2}, erf:{w:18,g:30,h:32,f:3}};
 const REF = [{n:'Bozen',lat:46.50,lon:11.35},{n:'Innsbruck',lat:47.27,lon:11.39},{n:'München',lat:48.14,lon:11.58}];
 const HOURLY = ['wind_speed_10m','wind_direction_10m','wind_gusts_10m','precipitation','cloud_cover_low','pressure_msl',
   'wind_speed_900hPa','wind_direction_900hPa','wind_speed_850hPa','wind_direction_850hPa',
-  'wind_speed_800hPa','wind_direction_800hPa','wind_speed_750hPa','wind_direction_750hPa','wind_speed_700hPa','wind_direction_700hPa'];
+  'wind_speed_800hPa','wind_direction_800hPa','wind_speed_750hPa','wind_direction_750hPa','wind_speed_700hPa','wind_direction_700hPa',
+  'shortwave_radiation','boundary_layer_height','temperature_2m','snow_depth'];
 /* Höhenstufen für Windprofil & Gruppierung (absteigend) */
 const BANDS = [{m:3000,lv:'700hPa'},{m:2500,lv:'750hPa'},{m:2000,lv:'800hPa'},{m:1500,lv:'850hPa'},{m:1000,lv:'900hPa'}];
 
@@ -479,6 +510,7 @@ let wx = null, refWx = null, dayIdx = 0;
 
 function buildSites(){
   sites = BASE_SITES.concat(extra).map(s => Object.assign({}, s, overrides[s.id]||{}));
+  sites.forEach(s=>{ const L0 = LANDINGS.find(l=>l.sites.includes(s.id)); if (L0) s.land = [L0.lat, L0.lon, L0.name]; s.lands = LANDINGS.filter(l=>l.sites.includes(s.id)); });
 }
 buildSites();
 
@@ -655,20 +687,23 @@ const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{max
 const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
 const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Bild © Esri'});
 const overlays = {};
-const corrLayer = L.layerGroup(), voltLayer = L.layerGroup(), leeLayer = L.layerGroup(), packLayer = L.layerGroup();
+const corrLayer = L.layerGroup(), voltLayer = L.layerGroup(), leeLayer = L.layerGroup(), packLayer = L.layerGroup(), landLyr = L.layerGroup(), thermLayer = L.layerGroup();
+const LEE = '#ff3fb4', LEE2 = '#c21a86', THERM = '#ff8c1a', LANDC = '#3d8bff', PACKC = '#ffffff';
 const LAYERS = [
-  {k:'corr', l:corrLayer, n:'Abflugkorridor', c:'#2fbf71'},
-  {k:'volt', l:voltLayer, n:'Landevolte am Landeplatz', c:'#4fc1c6'},
-  {k:'lee',  l:leeLayer,  n:'Leegebiete / Gefahrenzonen', c:'#e8452c'},
-  {k:'pack', l:packLayer, n:'Abbauplatz', c:'#b48cff'}];
-let lay = Object.assign({corr:true, volt:true, lee:true, pack:true}, LS.get('lay',{}));
+  {k:'corr',  l:corrLayer,  n:'Abflugkorridor', c:'linear-gradient(90deg,#2fbf71 33%,#f2c94c 33% 66%,#e8452c 66%)'},
+  {k:'land',  l:landLyr,    n:'Landeplätze', c:LANDC},
+  {k:'volt',  l:voltLayer,  n:'Landevolte am Landeplatz', c:'#4fc1c6'},
+  {k:'therm', l:thermLayer, n:'Erwartete Thermik', c:THERM},
+  {k:'lee',   l:leeLayer,   n:'Leegebiete / Gefahrenzonen', c:'repeating-linear-gradient(45deg,'+LEE+' 0 3px,#0b1433 3px 5px)'},
+  {k:'pack',  l:packLayer,  n:'Abbauplatz', c:PACKC}];
+let lay = Object.assign({corr:true, land:true, volt:true, therm:true, lee:true, pack:true}, LS.get('lay',{}));
 let packs = LS.get('packs',{});
 function applyLayers(){ LAYERS.forEach(o=>{ if (lay[o.k]) o.l.addTo(map); else map.removeLayer(o.l); }); }
 const LyrCtl = L.Control.extend({options:{position:'topright'}, onAdd(){
   const d = L.DomUtil.create('details','lyr');
   if (!matchMedia('(max-width: 820px)').matches) d.open = true;
   d.innerHTML = '<summary>Ebenen</summary>'+LAYERS.map(o=>`<label><input type="checkbox" data-lay="${o.k}" ${lay[o.k]?'checked':''}><i style="background:${o.c}"></i>${o.n}</label>`).join('')+
-    '<small>Volte und Lee sind Schemata aus dem Modellwind des gewählten Tages – maßgeblich sind Landeplatztafel, Windsack und Geländeeinweisung.</small>';
+    '<small>Volte, Thermik und Lee sind Schätzungen aus dem Wettermodell des gewählten Tages – maßgeblich sind Landeplatztafel, Windsack und Geländeeinweisung.</small>';
   L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
   d.addEventListener('change', e=>{ const k=e.target.dataset.lay; if(!k) return; lay[k]=e.target.checked; LS.set('lay',lay); applyLayers(); });
   return d; }});
@@ -708,8 +743,9 @@ function arrowHead(p, brg, col){
   const a = dest(p[0],p[1],brg+150,60), b = dest(p[0],p[1],brg-150,60);
   return L.polygon([p,a,b],{color:col,weight:1,fillColor:col,fillOpacity:1,interactive:false});
 }
-function drawVolte(s, i){
-  const w = landWind(i), P = [s.land[0], s.land[1]];
+function drawVolte(ld, i){
+  const s = {land:[ld.lat, ld.lon, ld.name]};
+  const w = landWind(i), P = [ld.lat, ld.lon];
   const calm = !w || w.ws < 5, wd = w ? w.wd : 0;
   const col = !w ? '#6b7392' : w.ws<=15 ? '#4fc1c6' : w.ws<=25 ? '#f2c94c' : '#e8452c';
   const Pf = dest(P[0],P[1],wd+180,250);            /* Beginn Endanflug */
@@ -735,28 +771,81 @@ function drawLee(s, i){
   const brg = w.wd + 180, len = Math.max(1000, Math.min(4000, w.ws*120)), hw = 32;
   const pts = [dest(s.lat,s.lon,w.wd,150)];
   for (let a=-hw; a<=hw; a+=8) pts.push(dest(s.lat,s.lon,brg+a,len));
-  const col = w.ws>=20 ? '#e8452c' : '#f2994a';
-  L.polygon(pts,{color:col,weight:1.5,dashArray:'5 5',fillColor:col,fillOpacity:.16}).addTo(leeLayer)
+  const col = w.ws>=20 ? LEE2 : LEE;
+  L.polygon(pts,{color:col,weight:2,dashArray:'2 6',fillColor:col,fillOpacity:w.ws>=20?.28:.18}).addTo(leeLayer)
     .bindTooltip('<b>Leegebiet '+esc(s.name.split(' ')[0])+'</b><br>Wind '+Math.round(w.ws)+' km/h aus '+dir16(w.wd)+' auf '+s.alt+' m – Rotor/Abwind möglich<br><span style="color:#9aa6cf">Schätzung aus Modellwind</span>',{className:'volt',sticky:true});
 }
 function drawHazards(s){
   (s.haz||[]).forEach(h=>{
-    if (h.c) L.circle([h.c[0],h.c[1]],{radius:h.r||1000,color:'#e8452c',weight:2,fillColor:'#e8452c',fillOpacity:.1}).addTo(leeLayer).bindTooltip(esc(h.t),{className:'volt',sticky:true});
+    if (h.c) L.circle([h.c[0],h.c[1]],{radius:h.r||1000,color:LEE,weight:2,fillColor:LEE,fillOpacity:.1}).addTo(leeLayer).bindTooltip(esc(h.t),{className:'volt',sticky:true});
   });
 }
-function drawPack(s){
+function drawPack(ld){
+  const s = {land:[ld.lat, ld.lon, ld.name]};
   const k = landKey(s), P = packs[k];
   if (P){
-    L.marker(P,{icon:L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],html:'<div style="width:26px;height:26px;border-radius:6px;background:#b48cff;color:#0b1433;font:800 14px/26px sans-serif;text-align:center;border:2px solid #0b1433">A</div>'})})
+    L.marker(P,{icon:L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],html:'<div style="width:26px;height:26px;border-radius:6px;background:#ffffff;color:#0b1433;font:800 14px/26px sans-serif;text-align:center;border:2px solid #0b1433">A</div>'})})
       .addTo(packLayer).bindTooltip('Abbauplatz '+esc(s.land[2])+' (selbst gesetzt) – antippen zum Löschen',{className:'volt'})
       .on('click',()=>{ if(confirm('Abbauplatz entfernen?')){ delete packs[k]; LS.set('packs',packs); render(); } });
   } else {
-    L.circle([s.land[0],s.land[1]],{radius:90,color:'#b48cff',weight:2,dashArray:'2 6',fillOpacity:0}).addTo(packLayer)
+    L.circle([s.land[0],s.land[1]],{radius:90,color:PACKC,weight:2,dashArray:'2 6',fillOpacity:0}).addTo(packLayer)
       .bindTooltip('Abbauplatz: Lage nicht im DHV-Datensatz. Immer am Rand, außerhalb der Landefläche – siehe Landeplatztafel. Antippen, um ihn selbst zu setzen.',{className:'volt',sticky:true})
       .on('click',()=>{ packMode = k; $('status').textContent='Tippe auf die Stelle des Abbauplatzes am '+s.land[2]+' …'; });
   }
 }
 let packMode = null;
+function drawLanding(ld){
+  const ss = ld.sites.map(id=>sites.find(x=>x.id===id)).filter(Boolean);
+  const dh = ss.length ? ss.map(x=>x.alt).filter((v,k,a)=>a.indexOf(v)===k).map(a=>ld.alt?a-ld.alt:null).filter(v=>v!=null) : [];
+  const m = L.marker([ld.lat, ld.lon],{icon:L.divIcon({className:'',iconSize:[24,24],iconAnchor:[12,12],
+    html:`<div style="width:24px;height:24px;border-radius:50%;background:${LANDC};color:#fff;font:800 13px/24px sans-serif;text-align:center;border:2px solid #0b1433">L</div>`})}).addTo(landLyr);
+  m.bindTooltip(`<b>${esc(ld.name)}</b>${ld.alt?' · '+ld.alt+' m':''}`,{className:'volt',direction:'top',offset:[0,-10]});
+  m.bindPopup(`<div class="pp"><h4>${esc(ld.name)}</h4><div class="facts"><div><b>${ld.alt?ld.alt+' m':'–'}</b><span>Höhe NN</span></div><div><b>${dh.length?Math.min(...dh)+'–'+Math.max(...dh)+' m':'–'}</b><span>Höhendifferenz</span></div></div>
+    ${ld.note?`<div class="info">${esc(ld.note)}</div>`:''}<div class="meta">Für: ${esc(ss.map(x=>x.name).join(', '))}</div><div class="meta">Quelle: ${esc(ld.src)}</div>
+    <div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${ld.lat},${ld.lon}" target="_blank" rel="noopener">Route</a>${ld.url?`<a href="${esc(ld.url)}" target="_blank" rel="noopener">Quelle</a>`:''}</div></div>`,{maxWidth:320});
+}
+/* Sonnenstand (Näherung) für Breite/Länge und lokale Zeit "YYYY-MM-DDTHH:MM" (Europe/Berlin) */
+function sunPos(lat, lon, tstr){
+  const d = new Date(tstr+':00Z'), mon = d.getUTCMonth()+1, off = (mon>3&&mon<11)?2:1;
+  const n = Math.floor((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()) - Date.UTC(d.getUTCFullYear(),0,0))/864e5);
+  const r = Math.PI/180, dec = 23.44*Math.sin(r*360/365*(284+n));
+  const st = d.getUTCHours()+d.getUTCMinutes()/60 - off + lon/15, H = 15*(st-12);
+  const el = Math.asin(Math.sin(lat*r)*Math.sin(dec*r)+Math.cos(lat*r)*Math.cos(dec*r)*Math.cos(H*r))/r;
+  const az = (Math.atan2(Math.sin(H*r), Math.cos(H*r)*Math.sin(lat*r)-Math.tan(dec*r)*Math.cos(lat*r))/r+180+360)%360;
+  return {el, az};
+}
+/* Thermik-Schätzung je Stunde: Steigen w* (Deardorff) aus Einstrahlung, Grenzschichthöhe und Schnee */
+function thermHour(s, i, h){
+  const W = wx[i], H = W.hourly, sw = H.shortwave_radiation?.[h], blh = H.boundary_layer_height?.[h], t2 = H.temperature_2m?.[h];
+  if (sw==null || blh==null) return null;
+  const snow = (H.snow_depth?.[h]||0) > 0.05, flux = sw*(snow?0.10:0.30);
+  const sun = sunPos(s.lat, s.lon, H.time[h]);
+  const top = (W.elevation??s.alt) + blh;
+  const wst = flux>0 ? Math.cbrt(9.81/((t2??0)+273.15) * flux/1200 * blh) : 0;
+  const usable = top - s.alt;
+  const cls = (sun.el<8 || usable<200 || wst<0.8) ? 0 : wst<1.3 ? 1 : wst<2 ? 2 : 3;
+  return {h, wst, top, usable, cls, sun, snow};
+}
+function thermDay(s, i){
+  if (!wx || s.lic==='B') return null;
+  const rs = hoursOfDay(dayIdx).map(h=>thermHour(s,i,h)).filter(Boolean);
+  if (!rs.length) return null;
+  const best = rs.reduce((a,b)=>b.wst>a.wst?b:a);
+  const good = rs.filter(r=>r.cls>0);
+  return {best, rs, from: good.length?good[0].h:null, to: good.length?good[good.length-1].h:null};
+}
+const THN = ['keine nutzbare Thermik','schwache Thermik','mäßige Thermik','gute Thermik'];
+function drawTherm(s, i){
+  const td = thermDay(s, i); if (!td) return;
+  const b = td.best, H = wx[i].hourly;
+  if (b.cls===0) return;
+  const w = windAt(H, b.h, s.alt);
+  let c = dest(s.lat, s.lon, b.sun.az, 650);                       /* sonnenbeschienener Hang */
+  if (w.ws!=null) c = dest(c[0], c[1], w.wd+180, Math.min(1500, w.ws*45)); /* Versatz mit dem Wind */
+  const rad = [0,350,500,650][b.cls];
+  const tip = `<b>${THN[b.cls]} (Schätzung)</b><br>${esc(s.name.split(' (')[0])}: ${H.time[td.from].slice(11,13)}–${H.time[td.to].slice(11,13)} Uhr, beste ${H.time[b.h].slice(11,16)}<br>Steigen ≈ ${b.wst.toFixed(1).replace('.',',')} m/s · Obergrenze ≈ ${Math.round(b.top/50)*50} m${b.snow?' · Schnee dämpft':''}<br><span style="color:#9aa6cf">Sonnenseite ${dir16(b.sun.az)}, mit dem Wind versetzt</span>`;
+  [1,0.62,0.3].forEach((f,k)=>L.circle(c,{radius:rad*f,color:THERM,weight:k?1:2,dashArray:k?'2 4':null,fillColor:THERM,fillOpacity:.10+0.06*k}).addTo(thermLayer).bindTooltip(tip,{className:'volt',sticky:true}));
+}
 
 /* ---------- Popup ---------- */
 function popupHtml(s, i){
@@ -783,7 +872,9 @@ function popupHtml(s, i){
    ${wx&&day&&day.best&&day.best.ws!=null?`<div class="info"><b>Wind auf Starthöhe ${s.alt} m ab ${wx[i].hourly.time[day.best.h].slice(11,16)} Uhr:</b> ${Math.round(day.best.ws)} km/h aus ${dir16(day.best.wd)} · Böen ${Math.round(day.best.g)} km/h · Höhenwind 3000 m ${Math.round(day.best.h7)} km/h</div>`:''}
    ${day?`<div class="info"><b>${{g:'Passt',y:'Grenzwertig',r:'Nicht fliegen',o:'Ausgeschlossen'}[day.st]}</b> im gewählten Zeitfenster${day.best&&day.st!=='r'?' – beste Stunde '+wx[i].hourly.time[day.best.h].slice(11,16)+' Uhr':''}${day.why.length?' · '+esc(day.why.join(', ')):''}</div>`:''}
    ${wx&&s.lic!=='B'?`<div class="meta" style="margin:4px 0">Startrichtungen &amp; Abflugkorridore:</div><div class="chips">${launchesOf(s).map(l=>{const r=rateDay(s,i,dayIdx,l.set);return `<span class="lc ${r.st}" title="${esc(r.why.join(', ')||'passt')}">${esc(l.name||dirName(l.dir))} ${Math.round(((l.dir%360)+360)%360)}°</span>`}).join('')}</div>`:''}
-   ${s.land?(()=>{const w=landWind(i);return `<div class="info"><b>Landeplatz:</b> ${esc(s.land[2])}${w?(w.ws<5?' · Schwachwind – Landerichtung am Windsack festlegen':' · Endanflug heute etwa Richtung '+dir16(w.wd)+' (Modellwind ~1000 m: '+Math.round(w.ws)+' km/h aus '+dir16(w.wd)+')'):''}${packs[landKey(s)]?' · Abbauplatz gesetzt':''}</div>`})():''}
+   ${wx&&s.lic!=='B'?(()=>{const td=thermDay(s,i);if(!td)return '<div class="meta">Thermik: keine Modelldaten.</div>';const b=td.best,H=wx[i].hourly;return `<div class="info" style="border-left:3px solid ${THERM}"><b>Thermik (Schätzung):</b> ${THN[b.cls]}${b.cls?` · ${H.time[td.from].slice(11,13)}–${H.time[td.to].slice(11,13)} Uhr · Steigen ≈ ${b.wst.toFixed(1).replace('.',',')} m/s · Obergrenze ≈ ${Math.round(b.top/50)*50} m`:` · Obergrenze ≈ ${Math.round(b.top/50)*50} m, Sonnenhöhe max. ${Math.round(Math.max(...td.rs.map(r=>r.sun.el)))}°`}${b.snow?' · Schneedecke dämpft':''}</div>`})():''}
+   ${(s.lands&&s.lands.length>1)?`<div class="meta">Weitere Landeplätze: ${esc(s.lands.slice(1).map(l=>l.name+(l.alt?' ('+l.alt+' m)':'')).join(', '))}</div>`:''}
+   ${s.land?(()=>{const w=landWind(i);const L0=s.lands&&s.lands[0];return `<div class="info"><b>Landeplatz:</b> ${esc(s.land[2])}${L0&&L0.alt?' ('+L0.alt+' m, Höhendifferenz '+(s.alt-L0.alt)+' m)':''}${w?(w.ws<5?' · Schwachwind – Landerichtung am Windsack festlegen':' · Endanflug heute etwa Richtung '+dir16(w.wd)+' (Modellwind ~1000 m: '+Math.round(w.ws)+' km/h aus '+dir16(w.wd)+')'):''}${packs[landKey(s)]?' · Abbauplatz gesetzt':''}</div>`})():''}
    ${s.warn?`<div class="warn">${esc(s.warn)}</div>`:''}
    ${s.win?`<div class="${s.win.skiBan||(wx&&liftNote(s,dayKeys()[dayIdx]))?'warn':'info'}"><b>Winterbetrieb:</b> ${wx&&liftNote(s,dayKeys()[dayIdx])?'<b>'+esc(liftNote(s,dayKeys()[dayIdx]))+'.</b> ':''}${esc(s.win.lift||'')} ${esc(s.win.ski||'')}</div>`:''}
    ${s.info?`<div class="info">${esc(s.info)}</div>`:''}
@@ -849,8 +940,9 @@ function renderDays(){
 
 function render(){
   Object.values(markers).forEach(m=>map.removeLayer(m));
-  landLayer.clearLayers(); corrLayer.clearLayers(); voltLayer.clearLayers(); leeLayer.clearLayers(); packLayer.clearLayers();
-  const doneLand = new Set(), doneLee = [];
+  landLayer.clearLayers(); corrLayer.clearLayers(); voltLayer.clearLayers(); leeLayer.clearLayers(); packLayer.clearLayers(); landLyr.clearLayers(); thermLayer.clearLayers();
+  const doneLee = [];
+  LANDINGS.forEach(ld=>{ const i = sites.findIndex(x=>ld.sites.includes(x.id)); if (i<0) return; drawLanding(ld); drawVolte(ld,i); drawPack(ld); });
   for (const k in markers) delete markers[k];
   const rated = sites.map((s,i)=>({s,i,day: wx?rateDay(s,i,dayIdx):{st:'o',why:[],best:null}}));
   rated.forEach(({s,i,day})=>{
@@ -858,9 +950,7 @@ function render(){
     m.on('click', ()=>showDetail(s.id));
     markers[s.id] = m;
     m.bindTooltip(`${s.alt} m`, {permanent:true, direction:'bottom', offset:[0,14], className:'altlbl'});
-    if (s.land) L.circleMarker([s.land[0],s.land[1]],{radius:4,color:'#4fc1c6',weight:2,fillOpacity:0}).addTo(landLayer).bindTooltip(s.land[2]);
-    if (s.land && !doneLand.has(landKey(s))){ doneLand.add(landKey(s)); drawVolte(s,i); drawPack(s); }
-    if (!doneLee.some(p=>km(p[0],p[1],s.lat,s.lon)<2)){ doneLee.push([s.lat,s.lon]); drawLee(s,i); }
+    if (!doneLee.some(p=>km(p[0],p[1],s.lat,s.lon)<2)){ doneLee.push([s.lat,s.lon]); drawLee(s,i); if (wx) drawTherm(s,i); }
     drawHazards(s);
     if (s.lic!=='B') launchesOf(s).forEach(l=>{
       const st = wx ? rateDay(s,i,dayIdx,l.set).st : 'o';
