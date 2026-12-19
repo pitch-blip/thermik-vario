@@ -1046,9 +1046,27 @@ function wireDetail(el){
 }
 
 const narrow = () => matchMedia('(max-width: 820px)').matches;
+let openId = null, openPop = null;
+/* Offene Detailansicht nach Tag-/Fenster-/Profilwechsel an Ort und Stelle neu aufbauen (Scrollposition bleibt) */
+function refreshDetail(){
+  if (!openId) return;
+  const i = sites.findIndex(x=>x.id===openId); if (i<0) return;
+  const s = sites[i];
+  if (!$('sheet').hidden){
+    const b = $('sheetBody'), y = b.scrollTop;
+    b.innerHTML = popupHtml(s,i); wireDetail(b); b.scrollTop = y;
+  } else if (openPop && map.hasLayer(openPop)){
+    const c = openPop.getElement() && openPop.getElement().querySelector('.leaflet-popup-content');
+    const y = c ? c.scrollTop : 0;
+    openPop.setContent(popupHtml(s,i)); wireDetail(openPop.getElement());
+    const c2 = openPop.getElement().querySelector('.leaflet-popup-content'); if (c2) c2.scrollTop = y;
+  } else { openId = null; return; }
+  setTimeout(()=>loadNeighbors(s, i), 0);
+}
 function showDetail(id){
   const i = sites.findIndex(x=>x.id===id); if (i<0) return;
   const s = sites[i];
+  openId = id;
   setTimeout(()=>loadNeighbors(s, i), 0);
   if (narrow()){
     map.closePopup();
@@ -1058,10 +1076,11 @@ function showDetail(id){
   } else {
     const pop = L.popup({maxWidth:460, maxHeight:Math.max(260, Math.round(map.getSize().y*0.78)), autoPanPadding:[20,20]})
       .setLatLng([s.lat,s.lon]).setContent(popupHtml(s,i)).openOn(map);
+    openPop = pop; pop.on('remove', ()=>{ if (openPop===pop){ openPop=null; if (openId===id && $('sheet').hidden) openId=null; } });
     wireDetail(pop.getElement());
   }
 }
-function closeDetail(){ $('sheet').hidden = true; map.closePopup(); }
+function closeDetail(){ $('sheet').hidden = true; map.closePopup(); openId = null; openPop = null; }
 function openSite(id){
   const m = markers[id]; if (!m) return;
   map.setView(m.getLatLng(), Math.max(map.getZoom(), 12));
@@ -1079,7 +1098,8 @@ function renderDays(){
   }).join('');
 }
 
-function render(){
+function render(){ renderMain(); refreshDetail(); }
+function renderMain(){
   Object.values(markers).forEach(m=>map.removeLayer(m));
   landLayer.clearLayers(); corrLayer.clearLayers(); voltLayer.clearLayers(); leeLayer.clearLayers(); packLayer.clearLayers(); landLyr.clearLayers(); thermLayer.clearLayers();
   const doneLee = [];
