@@ -761,13 +761,14 @@ function windRose(s, i, size, opt){
   o += `<circle cx="${R}" cy="${R}" r="${sv(ri)}" fill="#0b1433" stroke="#26325e"/>`;
   if (!opt.mini){ const fs = big?13:9;
     DIR8.forEach((n,k)=>{ const q=P(k*45, big?ro+14:(ro+ri)/2); o+=`<text x="${sv(q[0])}" y="${sv(q[1]+fs*0.36)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${big?'#eef1fb':'#0b1433'}">${n}</text>`; }); }
-  const gs = roseGroups(s,i), placed = [];
+  const gs = roseGroups(s,i), bandLbl = {};
   gs.forEach(g=>{ const col = COL[g.st], w = big?3:opt.mini?1.8:2.4, tip = P(g.dir, ri*0.30), tail = P(g.dir, ri-2), hl = big?11:opt.mini?4:7;
     const l = P(g.dir+(big?9:14), ri*0.30+hl), m = P(g.dir-(big?9:14), ri*0.30+hl);
     o += `<line x1="${sv(tail[0])}" y1="${sv(tail[1])}" x2="${sv(tip[0])}" y2="${sv(tip[1])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><path d="M${sv(tip[0])} ${sv(tip[1])} L${sv(l[0])} ${sv(l[1])} L${sv(m[0])} ${sv(m[1])}Z" fill="${col}"/>`;
-    if (big){ const cs = [[.62,30],[.62,-30],[.45,34],[.45,-34],[.78,-34],[.78,34],[.62,64],[.62,-64]].map(([rf,off])=>{const q0=P(g.dir,ri*rf);return [q0[0]+off*Math.cos(g.dir*Math.PI/180), q0[1]+off*Math.sin(g.dir*Math.PI/180)];}), q = cs.find(c=>placed.every(p=>Math.hypot(p[0]-c[0],(p[1]-c[1])*1.4)>40)) || cs[0]; placed.push(q); const lbl = (g.h1===g.h2?g.h1:g.h1+'–'+g.h2)+' h';
-      o += `<text x="${sv(q[0])}" y="${sv(q[1]-2)}" text-anchor="middle" font-size="11" font-weight="700" fill="#eef1fb" paint-order="stroke" stroke="#0b1433" stroke-width="3">${lbl}</text><text x="${sv(q[0])}" y="${sv(q[1]+11)}" text-anchor="middle" font-size="11" fill="#cfd6f2" paint-order="stroke" stroke="#0b1433" stroke-width="3">${g.v} km/h</text>`; }
+    if (big) (bandLbl[g.k] = bandLbl[g.k]||[]).push(g.h1===g.h2?String(g.h1):g.h1+'–'+g.h2);
   });
+  Object.entries(bandLbl).forEach(([k,l])=>{ const q = P(k*22.5,(ro+ri)/2), txt = l.join(',')+' h';
+    o += `<text x="${sv(q[0])}" y="${sv(q[1]+4)}" text-anchor="middle" font-size="${txt.length>8?9.5:11}" font-weight="800" fill="#fff" paint-order="stroke" stroke="#0b1433" stroke-width="3">${txt}</text>`; });
   if (!opt.mini && gs.length){
     const all = gs.flatMap(g=>g.ws), v = Math.round(all.reduce((a,b)=>a+b,0)/all.length);
     const main = gs.slice().sort((a,b)=>b.ws.length-a.ws.length)[0];
@@ -785,7 +786,7 @@ function openRose(id){
   ${rows?`<table class="rt"><tr><th>Zeit</th><th>Wind kommt</th><th>Stärke</th><th>Start</th></tr>${rows}</table>`:'<p class="sub">Keine Winddaten für diesen Tag.</p>'}
   <div class="howto"><b>So liest du die Windrose</b>
   <p><b>Farbiger Ring</b> – für jede Himmelsrichtung: Passt Wind <i>aus</i> dieser Richtung zum Startplatz? <span class="k g"></span>grün = Wind kommt von vorn auf den Start (Startrichtung ${esc(launches)}), <span class="k y"></span>gelb = schräg von vorn, <span class="k r"></span>rot = seitlich oder von hinten (Lee).</p>
-  <p><b>Pfeile</b> – die Vorhersage auf Starthöhe ${s.alt} m. Jeder Pfeil startet am Ring dort, <i>woher</i> der Wind kommt, und zeigt, wohin er weht. Stunden mit gleicher Richtung sind zusammengefasst. Pfeilfarbe = Ampel dieser Stunden (Wind, Böen, Höhenwind, Regen, Wolken, Föhn).</p>
+  <p><b>Pfeile</b> – die Vorhersage auf Starthöhe ${s.alt} m. Jeder Pfeil startet am Ring dort, <i>woher</i> der Wind kommt, und zeigt, wohin er weht. Stunden mit gleicher Richtung sind zusammengefasst; die Uhrzeit steht im Ring an dieser Stelle, die Stärke in der Tabelle. Pfeilfarbe = Ampel dieser Stunden (Wind, Böen, Höhenwind, Regen, Wolken, Föhn).</p>
   <p><b>Mitte</b> – mittlere Windstärke im Zeitfenster und die häufigste Richtung.</p>
   <p>Ein Pfeil im grünen Bereich heißt also: Der Wind steht für diesen Startplatz von vorn an.</p></div>`;
   $('roseDlg').showModal();
