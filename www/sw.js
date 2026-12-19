@@ -1,5 +1,5 @@
 /* ChiemgauGlider Service Worker: App-Gerüst offline verfügbar, Wetter immer frisch aus dem Netz */
-const CACHE = 'chiemgauglider-v10';
+const CACHE = 'chiemgauglider-v11';
 const SHELL = ['./', './index.html', './flugcheck.html', './vario.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon.svg',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];

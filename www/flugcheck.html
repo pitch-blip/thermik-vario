@@ -128,6 +128,9 @@ table.rt .dot{display:inline-block;width:10px;height:10px;border-radius:50%;vert
 .howto{background:#101a3d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.5}.howto p{margin:6px 0 0}
 .howto .k{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 6px;vertical-align:-1px}.howto .k.g{background:#2fbf71}.howto .k.y{background:#f2c94c}.howto .k.r{background:#e8452c}
 svg.rose[data-sid]{cursor:zoom-in}
+.lhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px}.lhead h3{margin:0;flex:1 1 auto}
+.lhead select,.lhead button{background:#141f47;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
+.lhead button{cursor:pointer}.sect{margin:12px 0 6px;font:800 15px "Red Hat Display";display:flex;align-items:center;gap:6px}.sect small{font:500 12px inherit;color:var(--mute)}
 .roseBox{display:flex;gap:12px;align-items:center;margin:8px 0}.roseBox p{margin:0;font-size:12px;color:var(--mute);line-height:1.45}
 .lc{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#0b1433}
 .lc.g{background:#2fbf71}.lc.y{background:#f2c94c}.lc.r{background:#e8452c;color:#fff}.lc.o{background:#6b7392;color:#fff}
@@ -181,7 +184,10 @@ table.prof tr.hl td{background:#1b2a5e}
     <div class="kpis" id="kpis"></div>
     <h3>Windprofil Chiemgau (Mittel im Zeitfenster)</h3>
     <div class="panel" id="profile"></div>
-    <h3>Startplätze nach Höhenstufe</h3>
+    <div class="lhead"><h3>Startplätze</h3>
+      <select id="sort" aria-label="Sortierung"><option value="fly">Startbar zuerst, dann nächster</option><option value="dist">Nur nach Entfernung</option><option value="band">Nach Höhenstufe</option></select>
+      <button id="locBtn" type="button" aria-label="Standort per GPS bestimmen">📍 Standort</button></div>
+    <div id="locInfo" class="note" style="margin:0 0 8px"></div>
     <div id="list"></div>
     <p class="note">
       Ampel = Modellprognose (Open-Meteo, ICON/ECMWF) gegen Startrichtung, Wind auf Starthöhe, Böen, Höhenwind ca. 3000 m, Niederschlag, Föhndruckdifferenz.
@@ -271,6 +277,11 @@ dialog::backdrop{background:rgba(3,6,20,.6)}
    lic: 'A' = ohne B-Lizenz nutzbar (lt. Recherche), 'B' = B-Lizenz nötig, '?' = unklar
    ok: true = Startrichtung/Koordinate aus DHV-Gutachten/Betreiberquelle, false = recherchiert/ungefähr */
 const HOME = {lat: 47.868, lon: 12.643};
+/* Standort für die Entfernungen: GPS des Geräts, sonst Traunstein. Bleibt nur auf diesem Gerät gespeichert. */
+let ORIGIN = null;
+const org = () => ORIGIN || HOME;
+const orgName = () => ORIGIN ? 'deinem Standort' : 'Traunstein';
+const dist = s => km(org().lat, org().lon, s.lat, s.lon);
 const BASE_SITES = [
  /* ---------- Deutschland ---------- */
  {id:'unternberg', name:'Unternberg Nord', reg:'Ruhpolding · DE', lat:47.72833, lon:12.63833, alt:1381, dirs:[337,315,0], lic:'A', ok:true, src:'DHV',
@@ -1194,7 +1205,7 @@ function popupHtml(s, i){
   const nav = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}`;
   const burn = `https://burnair.cloud/?lat=${s.lat}&lng=${s.lon}&zoom=13`;
   return `<div class="pp"><h4>${esc(s.name)}</h4>
-   <div class="facts"><div><b>${s.altApprox?'≈ ':''}${s.alt} m</b><span>Starthöhe NN${s.altApprox?' (Geländemodell)':''}</span></div><div><b>${esc(s.dhvDirs?s.dhvDirs.replace(/-/g,'–'):launchesOf(s).map(l=>l.name).join(' / '))}</b><span>Startrichtung${s.dhvDirs?' laut DHV':''}</span></div><div><b>${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</b><span>ab Traunstein</span></div></div>
+   <div class="facts"><div><b>${s.altApprox?'≈ ':''}${s.alt} m</b><span>Starthöhe NN${s.altApprox?' (Geländemodell)':''}</span></div><div><b>${esc(s.dhvDirs?s.dhvDirs.replace(/-/g,'–'):launchesOf(s).map(l=>l.name).join(' / '))}</b><span>Startrichtung${s.dhvDirs?' laut DHV':''}</span></div><div><b>${dist(s)} km</b><span>ab ${ORIGIN?'Standort (GPS)':'Traunstein'}</span></div></div>
    <div class="roseBox">${windRose(s,i,150)}<p><b style="color:var(--ink)">Windrose – antippen zum Vergrößern</b><br>Ring grün = Wind von vorn auf den Start (DHV-Startrichtung ${esc(s.dhvDirs||launchesOf(s).map(l=>l.name).join(", "))}), gelb = schräg, rot = seitlich/von hinten.<br>Pfeile = woher der Wind auf ${s.alt} m kommt (${esc($('win').value)} Uhr), Farbe = Ampel.${wx?'':' (lädt …)'}</p></div>
    <div class="meta">${esc(s.reg)} · ${s.src?'Daten: '+esc(s.src):(s.ok?'Quelle geprüft':'<b style="color:#f2c94c">Startrichtung ungeprüft – im DHV-Verzeichnis prüfen</b>')}</div>
    ${wx&&day&&day.best&&day.best.ws!=null?`<div class="info"><b>Wind auf Starthöhe ${s.alt} m ab ${wx[i].hourly.time[day.best.h].slice(11,16)} Uhr:</b> ${Math.round(day.best.ws)} km/h aus ${dir16(day.best.wd)} · Böen ${Math.round(day.best.g)} km/h · Höhenwind 3000 m ${Math.round(day.best.h7)} km/h</div>`:''}
@@ -1339,15 +1350,29 @@ function renderMain(){
     const ln = liftNote(s, dayKeys()[dayIdx]);
     const chips = s.lic==='B' ? '' : launchesOf(s).map(l=>`<span class="lc ${rateDay(s,i,dayIdx,l.set).st}">${esc(l.name||dirName(l.dir))}</span>`).join('');
     const sbn = siteBan(s,curDay()), wtag = sbn ? `<span class="tag w">${esc(sbn)}</span>` : ln ? `<span class="tag w">${esc(ln)}</span>` : s.win&&s.win.skiBan ? `<span class="tag w">${esc(s.win.skiTag||'Kein Start bei Skibetrieb')}</span>` : '';
-    return `<button class="site${day.st==='g'?' flysite':''}" data-id="${esc(s.id)}"><span class="dot ${day.st}${day.st==='g'?' blink':''}"></span><b>${esc(s.name)}</b><em>${esc(bt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</em><small><b class="alt">Start ${s.altApprox?'≈ ':''}${s.alt} m</b> · ${esc(launchesOf(s).map(l=>l.name).join('/'))} · ${esc(s.reg)}${s.ok?'':' · <span style="color:#f2c94c">ungeprüft</span>'}${day.best&&day.best.ws!=null?' · Wind Starthöhe '+Math.round(day.best.ws)+' km/h '+dir16(day.best.wd):''} — ${esc(sub)}${wtag}</small>${chips?`<span class="chips">${chips}</span>`:''}${hourStrip(s,i)}</button>`;
+    return `<button class="site${day.st==='g'?' flysite':''}" data-id="${esc(s.id)}"><span class="dot ${day.st}${day.st==='g'?' blink':''}"></span><b>${esc(s.name)}</b><em>${esc(bt)}${bt?' · ':''}${dist(s)} km</em><small><b class="alt">Start ${s.altApprox?'≈ ':''}${s.alt} m</b> · ${esc(launchesOf(s).map(l=>l.name).join('/'))} · ${esc(s.reg)}${s.ok?'':' · <span style="color:#f2c94c">ungeprüft</span>'}${day.best&&day.best.ws!=null?' · Wind Starthöhe '+Math.round(day.best.ws)+' km/h '+dir16(day.best.wd):''} — ${esc(sub)}${wtag}</small>${chips?`<span class="chips">${chips}</span>`:''}${hourStrip(s,i)}</button>`;
   };
-  rated.sort((a,b)=>RANK[a.day.st]-RANK[b.day.st] || km(HOME.lat,HOME.lon,a.s.lat,a.s.lon)-km(HOME.lat,HOME.lon,b.s.lat,b.s.lon));
-  $('list').innerHTML = BANDS.map(b=>{
-    const grp = rated.filter(r=>bandOf(r.s.alt)===b.m);
-    const a = avgWind(wx[ri].hourly, b.lv, hs);
-    const head = `<h3>${bandName[b.m]}${a?` · Wind ${Math.round(a.ws)} km/h ${dirName(a.wd)}`:''}</h3>`;
-    return head + (grp.length ? grp.map(card).join('') : '<p class="note" style="margin:0 0 8px">Kein Startplatz in dieser Höhenstufe hinterlegt – über „Einstellungen → Startplätze laden“ ergänzen.</p>');
-  }).join('');
+  const byDist = (x,y)=>dist(x.s)-dist(y.s);
+  const mode = $('sort').value;
+  $('locInfo').textContent = 'Entfernung (Luftlinie) ab '+orgName()+(ORIGIN?' – GPS '+new Date(ORIGIN.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr, ±'+Math.round(ORIGIN.acc||0)+' m':' – Standort nicht freigegeben oder noch nicht bestimmt');
+  if (mode==='dist'){
+    $('list').innerHTML = rated.slice().sort(byDist).map(card).join('');
+  } else if (mode==='band'){
+    $('list').innerHTML = BANDS.map(b=>{
+      const grp = rated.filter(r=>bandOf(r.s.alt)===b.m).sort((x,y)=>RANK[x.day.st]-RANK[y.day.st] || byDist(x,y));
+      if (!grp.length) return '';
+      const a = avgWind(wx[ri].hourly, b.lv, hs);
+      return `<h3>${bandName[b.m]}${a?` · Wind ${Math.round(a.ws)} km/h ${dirName(a.wd)}`:''}</h3>` + grp.map(card).join('');
+    }).join('');
+  } else {
+    const SECT = [['g','Starten möglich','Ampel grün – nächster zuerst'],['y','Grenzwertig','nur mit Erfahrung und genauer Prüfung vor Ort'],['r','Heute nicht möglich','rot, gesperrt oder B-Lizenz']];
+    $('list').innerHTML = SECT.map(([k,n,sub])=>{
+      const grp = rated.filter(r=> k==='r' ? (r.day.st==='r'||r.day.st==='o') : r.day.st===k).sort(byDist);
+      const head = `<div class="sect"><span class="dot ${k}" style="display:inline-block"></span>${n} (${grp.length})<small>${sub}</small></div>`;
+      if (!grp.length) return k==='g' ? head+'<p class="note" style="margin:0 0 8px">Am gewählten Tag und Zeitfenster hat kein Startplatz grüne Ampel.</p>' : '';
+      return head + grp.map(card).join('');
+    }).join('');
+  }
 }
 
 /* ---------- Wetter laden (Open-Meteo, kostenlos, ohne Schlüssel) ---------- */
@@ -1385,6 +1410,26 @@ $('tList').addEventListener('click', ()=>{ closeDetail(); setView('list'); });
 setView('map');
 $('list').addEventListener('click', e=>{const b=e.target.closest('.site'); if(!b) return; setView('map'); setTimeout(()=>openSite(b.dataset.id),80);});
 $('win').addEventListener('change', ()=>{LS.set('win',$('win').value); render();});
+$('sort').value = LS.get('sort','fly'); $('sort').addEventListener('change', ()=>{LS.set('sort',$('sort').value); render();});
+let posMarker = null;
+function setOrigin(p){
+  ORIGIN = p;
+  if (posMarker) map.removeLayer(posMarker);
+  if (p) posMarker = L.circleMarker([p.lat,p.lon],{radius:7,color:'#fff',weight:2,fillColor:'#3d8bff',fillOpacity:1}).addTo(map).bindTooltip('Dein Standort (GPS)');
+}
+function locate(manual){
+  if (!('geolocation' in navigator)){ if (manual) $('locInfo').textContent='Dieses Gerät gibt keinen Standort frei – Entfernungen ab Traunstein.'; return; }
+  if (manual) $('locInfo').textContent = 'Standort wird bestimmt …';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const p = {lat:pos.coords.latitude, lon:pos.coords.longitude, acc:pos.coords.accuracy, t:Date.now()};
+    LS.set('origin', p); setOrigin(p); render();
+  }, err=>{
+    if (manual || !ORIGIN) $('locInfo').textContent = (err.code===1?'Standortfreigabe abgelehnt':'Standort nicht verfügbar')+' – Entfernungen ab '+orgName()+'. In den Geräte- bzw. Browsereinstellungen Standort für die App erlauben.';
+  }, {enableHighAccuracy:false, timeout:15000, maximumAge:10*60*1000});
+}
+$('locBtn').addEventListener('click', ()=>locate(true));
+{ const p = LS.get('origin', null); if (p && Date.now()-p.t < 12*3600*1000) setOrigin(p); }
+locate(false);
 $('prof').addEventListener('change', ()=>{LS.set('prof',$('prof').value); render();});
 $('reload').addEventListener('click', load);
 $('win').value = LS.get('win','11-15'); $('prof').value = LS.get('prof','ein');
