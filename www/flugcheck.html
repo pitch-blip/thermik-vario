@@ -113,6 +113,16 @@ b.alt{color:#eef1fb;font-weight:800}
 @keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(47,191,113,.7)}50%{opacity:.45;box-shadow:0 0 0 6px rgba(47,191,113,0)}}
 .site.flysite{border-color:#2fbf71}
 path.corr-fly{animation:cblink 1.6s ease-in-out infinite}
+.lyr{background:#0b1433;color:#eef1fb;border:1px solid #26325e;border-radius:10px;font:500 13px "Red Hat Text",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.35);max-width:240px}
+.lyr summary{cursor:pointer;padding:9px 12px;font-weight:700;list-style:none;min-height:24px}
+.lyr summary::-webkit-details-marker{display:none}
+.lyr summary::after{content:" ▾";color:#9aa6cf}
+.lyr[open] summary::after{content:" ▴"}
+.lyr label{display:flex;align-items:center;gap:8px;padding:7px 12px;min-height:30px;cursor:pointer;border-top:1px solid #26325e}
+.lyr input{width:18px;height:18px;accent-color:#4fc1c6;margin:0}
+.lyr i{width:14px;height:10px;border-radius:2px;flex:none}
+.lyr small{display:block;padding:6px 12px 9px;color:#9aa6cf;font-size:11px;line-height:1.35;border-top:1px solid #26325e}
+.leaflet-tooltip.volt{background:#0b1433;color:#eef1fb;border:1px solid #4fc1c6;border-radius:6px;font:600 11px "Red Hat Text",sans-serif}
 @keyframes cblink{0%,100%{fill-opacity:.38}50%{fill-opacity:.12}}
 .tag{display:inline-block;margin:4px 0 0 0;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
 .tag.w{background:#4a3410;color:#f7d98a;margin-left:6px}
@@ -270,10 +280,11 @@ const BASE_SITES = [
   info:'DHV-Datenbank: Startplatz am Gipfel, 1560 m NN, Startrichtung WNW.',
   win:{lift:'Hochriesbahn: Winterbetrieb unklar – vorher prüfen.', ski:'Kein Skigebiet am Startplatz.'},
   links:[['DHV-Gelände Hochries','https://service.dhv.de/db2/details.php?qi=glp_details&popup=1&item=613']]},
- {id:'hochries-s', name:'Hochries Süd', reg:'Samerberg · DE', lat:47.7480, lon:12.2492, alt:1500, dirs:[180,157,202], lic:'?', ok:false,
-  access:'Hochriesbahn oder zu Fuß', info:'Startplatz Süd wurde 2024 vom DHV begutachtet – Auflagen im Gutachten prüfen.',
+ {id:'hochries-s', name:'Hochries Süd', reg:'Samerberg · DE', lat:47.74688, lon:12.24888, alt:1542, dirs:[195,180,210], lic:'B', ok:true, src:'DHV-Gutachten 12.12.2024',
+  access:'Hochriesbahn oder zu Fuß', warn:'Laut DHV-Gutachten nur mit B-Lizenz und ausführlicher Einweisung – für dich ausgeschlossen.',
+  info:'DHV-Gutachten: 1542 m MSL, Startrichtung Süd (170°–220°), Starts nur bei 10–20 km/h aus 170°–220°, danach Richtung Südwest abfliegen, Leegebiete beachten.',
   win:{lift:'Hochriesbahn: Winterbetrieb unklar – vorher prüfen.', ski:'Kein Skigebiet am Startplatz.'},
-  links:[['GSC Hochries','https://www.gsc-hochries.de']]},
+  links:[['DHV-Gutachten Hochries Süd','https://service.dhv.de/dbfiles/managed/gelaende/2025/01/hochries_sd_ga_12.12.2024.pdf']]},
  {id:'predigtstuhl', name:'Predigtstuhl Schlegelmulde', reg:'Bad Reichenhall · DE', lat:47.69542, lon:12.88224, alt:1610, dirs:[45,22,67], lic:'?', ok:true, src:'DHV',
   access:'Predigtstuhlbahn, dann zu Fuß zur Schlegelmulde',
   warn:'Anspruchsvoll: Schirm muss rückwärts aus dem Lee aufgezogen werden (DHV). Der Club empfiehlt die Startplätze nur erfahrenen Piloten.',
@@ -285,10 +296,28 @@ const BASE_SITES = [
   info:'Hauptstartplatz für Gleitschirme Richtung West, 1671 m NN, unterhalb der Bergstation nahe dem kleinen Jenner. Weitere Startplätze rund um die Bergstation. Landeplatz Brandnerfeld.',
   win:{lift:'Jennerbahn fährt im Winter (Vorjahr ab Mitte Dezember) – Tagesbetrieb prüfen.', ski:'Kein Skibetrieb mehr seit 2024 – keine Pistenkonflikte am Start.'},
   links:[['Berchtesgadener Gleitschirmflieger','https://www.berchtesgadener-gleitschirmflieger.de'],['Jennerbahn','https://jennerbahn.de']]},
- {id:'brauneck', name:'Brauneck Süd', reg:'Lenggries · DE', lat:47.6650, lon:11.5235, alt:1530, dirs:[180,157,202], lic:'A', ok:true,
-  access:'Brauneckbahn', warn:'Flugverbot bei Föhn! Bei SW–W oder SO–O starker Höhenverlust nach dem Start. Bei Ostwind Startplatz Garland, bei Nordwind Nordstart (lt. DHV-Geländetafel).',
+ {id:'brauneck', name:'Brauneck Süd', reg:'Lenggries · DE', lat:47.66347, lon:11.52365, alt:1545, dirs:[180,157,202], lic:'A', ok:true, src:'DHV',
+  access:'Brauneckbahn', land:[47.67952,11.55445,'Landeplatz Lenggries'], warn:'Flugverbot bei Föhn! Bei SW–W oder SO–O starker Höhenverlust nach dem Start. Bei Ostwind Startplatz Garland, bei Nordwind Nordstart (lt. DHV-Geländetafel).',
+  info:'DHV-Datenbank: Startplatz Süd, 1545 m NN, Startrichtung S.',
   win:{lift:'Skisaison ca. Anfang Dez. bis Ende März, Bahn ca. 8:15–16:30.', ski:'Skigebiet: im Winter auf die Loipe im Landebereich achten (DHV); Pistenregeln am Start beim Verein erfragen.'},
-  links:[['DHV Geländedaten','https://www.dhv.de/piloteninfos/gelaende-luftraum-natur/fluggelaende/gelaendedaten/']]},
+  links:[['DHV-Gelände Brauneck','https://service.dhv.de/db2/details.php?qi=glp_details&item=612']]},
+ {id:'brauneck-n', name:'Brauneck Gipfel Nord (Rampe)', reg:'Lenggries · DE', lat:47.66414, lon:11.52447, alt:1555, dirs:[0,337,22], lic:'A', ok:true, src:'DHV',
+  access:'Brauneckbahn', land:[47.67952,11.55445,'Landeplatz Lenggries'], warn:'Flugverbot bei Föhn!',
+  info:'DHV-Datenbank: Gipfel Nord, 1555 m NN, Startrichtung N (Rampe).',
+  win:{lift:'Skisaison ca. Anfang Dez. bis Ende März.', ski:'Skigebiet – Pistenregeln beim Verein erfragen.'},
+  links:[['DHV-Gelände Brauneck','https://service.dhv.de/db2/details.php?qi=glp_details&item=612']]},
+ {id:'zwiesel-bgl', name:'Zwieselalm Hauptstartplatz (Staufen)', reg:'Bad Reichenhall · DE', lat:47.74755, lon:12.81459, alt:1380, dirs:[180,157,202], lic:'?', ok:true, src:'DHV',
+  access:'Nur zu Fuß (Hike & Fly)', info:'DHV-Datenbank Mittelstaufen-Zwieselalm: Hauptstartplatz Zwieselalm, 1380 m NN, Startrichtung S.',
+  win:{lift:'Keine Bahn.', ski:'Kein Skigebiet – Aufstieg bei Schnee/Eis prüfen.'},
+  links:[['DHV-Gelände Mittelstaufen-Zwieselalm','https://service.dhv.de/db2/details.php?qi=glp_details&item=343']]},
+ {id:'bartelmahd', name:'Bartelmahd (Staufen)', reg:'Bad Reichenhall · DE', lat:47.75087, lon:12.83701, alt:1430, dirs:[180,157,202], lic:'?', ok:true, src:'DHV',
+  access:'Nur zu Fuß (Hike & Fly)', info:'DHV-Datenbank: Startplatz Bartelmahd, 1430 m NN, Startrichtung S.',
+  win:{lift:'Keine Bahn.', ski:'Kein Skigebiet.'},
+  links:[['DHV-Gelände Mittelstaufen-Zwieselalm','https://service.dhv.de/db2/details.php?qi=glp_details&item=343']]},
+ {id:'mittelstaufen', name:'Mittelstaufen', reg:'Bad Reichenhall · DE', lat:47.75537, lon:12.83306, alt:1657, dirs:[180,157,202], lic:'?', ok:true, src:'DHV',
+  access:'Ca. 2 h Aufstieg zu Fuß', warn:'Felsiger, steiler Startplatz (DHV).', info:'DHV-Datenbank: Startplatz Mittelstaufen, 1657 m NN, Startrichtung S.',
+  win:{lift:'Keine Bahn.', ski:'Kein Skigebiet – Winteraufstieg alpin.'},
+  links:[['DHV-Gelände Mittelstaufen-Zwieselalm','https://service.dhv.de/db2/details.php?qi=glp_details&item=343']]},
  {id:'rauschberg-n', name:'Rauschberg Nord (Rampe)', reg:'Ruhpolding · DE', lat:47.73306, lon:12.68556, alt:1650, dirs:[0,337,22], lic:'?', ok:true, src:'DHV',
   access:'Rauschbergbahn oder Hike & Fly', land:[47.75214,12.66556,'Landeplatz Fischerwirt'],
   warn:'Enge Startplätze: sichere Starttechnik nötig, für Gleitschirm-Einsteiger anspruchsvoll (DCB/paragliding365). Keine Starts im Naturschutzgebiet auf der Südseite.',
@@ -312,53 +341,116 @@ const BASE_SITES = [
   links:[['DCB Ruhpolding','http://www.dcb-ruhpolding.de/index.php?cat=Fluggebiet&page=Rauschberg']]},
  {id:'hochfelln', name:'Hochfelln', reg:'Bergen · DE', lat:47.7633, lon:12.5577, alt:1660, dirs:[0], lic:'B', ok:false,
   access:'Hochfellnseilbahn', warn:'B-Lizenz erforderlich – für dich ausgeschlossen.', links:[]},
- /* ---------- Österreich ---------- */
- {id:'koessen-w', name:'Kössen Unterberghorn Gipfel/West', reg:'Kössen · AT', lat:47.6398, lon:12.4423, alt:1700, dirs:[270,247,292], lic:'?', ok:false,
-  access:'Bergbahn Hochkössen + Fußweg',
+ /* ---------- Österreich (Daten: DHV-Geländedatenbank) ---------- */
+ {id:'koessen-w', name:'Kössen Unterberghorn Startplatz 1 (West)', reg:'Kössen · AT', lat:47.63117, lon:12.43106, alt:1497, dirs:[247,225,270], lic:'?', ok:true, src:'DHV',
+  access:'Bergbahn Hochkössen, Start neben der Bergstation der Gondelbahn',
+  warn:'Kurzer, steiler Weststartplatz in einer Waldschneise (DHV).',
+  info:'DHV-Datenbank: Unterberghorn Startplatz 1, 1497 m NN, Startrichtung SW–W.',
   win:{lift:'Bergbahn Hochkössen im Winterbetrieb (Start lt. Betreiber ca. 6.12.).', skiBan:true, skiTag:'Winter: kein Start von/über Pisten', ski:'Im Winter sind Starts von und Flüge über den Skipisten verboten (Bergbahnen Kössen) – nur Startplätze abseits der Pisten, vor Ort fragen.'},
-  links:[['Holfuy Windmessung Gipfel','https://holfuy.com/de/weather/1868'],['Bergbahn Hochkössen','https://skisport.com/hochkoessen/de']]},
- {id:'koessen-n', name:'Kössen Bärenhütte', reg:'Kössen · AT', lat:47.6448, lon:12.4415, alt:1500, dirs:[0,22,337], lic:'?', ok:false,
-  access:'Gondel Hochkössen, kurzer Fußweg',
+  links:[['DHV-Gelände Kössen','https://service.dhv.de/db2/details.php?qi=glp_details&item=1311'],['Holfuy Windmessung','https://holfuy.com/de/weather/1868'],['Bergbahn Hochkössen','https://skisport.com/hochkoessen/de']]},
+ {id:'koessen-n', name:'Kössen Unterberghorn Startplatz 2 (Nord)', reg:'Kössen · AT', lat:47.63185, lon:12.43156, alt:1480, dirs:[22,0,45], lic:'?', ok:true, src:'DHV',
+  access:'Bergbahn Hochkössen, kurzer Fußweg',
+  info:'DHV-Datenbank: Unterberghorn Startplatz 2, 1480 m NN, Startrichtung N–NO.',
   win:{lift:'Bergbahn Hochkössen im Winterbetrieb.', skiBan:true, skiTag:'Winter: kein Start von/über Pisten', ski:'Im Winter sind Starts von und Flüge über den Skipisten verboten (Bergbahnen Kössen).'},
-  links:[['Bergbahn Hochkössen','https://skisport.com/hochkoessen/de']]},
- {id:'hohesalve', name:'Hohe Salve', reg:'Hopfgarten · AT', lat:47.4632, lon:12.1956, alt:1800, dirs:[270,315,225], lic:'?', ok:false,
-  access:'Salvenbahn 1 + 2 (Paragleiter-Bergfahrt ca. 24 €) oder SkiWelt-Skipass',
-  warn:'SW-Startplatz nahe der Kabinenbahn: 50 m Mindestabstand zu Seilbahnen (tödlicher Unfall 2024 bei Seitenwind lt. DHV).',
-  info:'Wiesenstart Richtung West/Nordwest am Gipfel (Koordinate ca.).',
-  win:{lift:'SkiWelt: Paragleiten im Winter ausdrücklich angeboten, Salvenbahn I in Betrieb.', ski:'Start am Gipfel im Skigebiet – Pistenregeln und Abstände zu Liften beachten.'},
-  links:[['SkiWelt Paragliding','https://skiwelt.at/paragliding']]},
- {id:'choralpe', name:'Choralpe', reg:'Westendorf · AT', lat:47.4080, lon:12.2070, alt:1810, dirs:[0,45,225,270,315], lic:'?', ok:false,
-  access:'Alpenrosenbahn 1 + 2 (Paragleiter-Bergfahrt ca. 29 €) oder SkiWelt-Skipass',
-  info:'Windrichtungen lt. Fluggebietsinfo N, NO, SW, W, NW. Koordinate ca. Flugschule Fly Tirol vor Ort.',
-  win:{lift:'SkiWelt Westendorf: Winter-Paragleiten mit eigenem Ticket.', ski:'Start im Skigebiet – Regeln bei der Flugschule Westendorf erfragen.'},
-  links:[['SkiWelt Westendorf Paragliding','https://www.skiwelt.at/westendorf/en/paragliding.html'],['Fly Tirol','http://www.fly-tirol.com']]},
- {id:'hahnenkamm', name:'Hahnenkamm', reg:'Kitzbühel · AT', lat:47.4242, lon:12.3653, alt:1660, dirs:[22,0,45], lic:'?', ok:false,
-  access:'Hahnenkammbahn', info:'Startrichtung recherchiert, nicht bestätigt.',
-  win:{lift:'KitzSki: volle Skiverbindung ab 11.12.2026.', ski:'Mitten im Skigebiet (Streif) – Startregeln bei Skibetrieb unklar, vorher bei KitzSki/Flugschule erfragen.'},
-  links:[]},
- {id:'bischling', name:'Bischlinghöhe', reg:'Werfenweng · AT', lat:47.4718, lon:13.2318, alt:1830, dirs:[135,112,157], lic:'?', ok:false,
-  access:'Ikarus-Bahn, Start direkt an der Bergstation (Tagestickets für Paragleiter)', warn:'Pongau: bei Südföhn besonders exponiert. Luftraum nach Norden/Westen beachten.',
+  links:[['DHV-Gelände Kössen','https://service.dhv.de/db2/details.php?qi=glp_details&item=1311']]},
+ {id:'hohesalve-1', name:'Hohe Salve Startplatz 1 (Süd, Kreuz)', reg:'Söll/Hopfgarten · AT', lat:47.46417, lon:12.20254, alt:1815, dirs:[157,135,180], lic:'?', ok:true, src:'DHV',
+  access:'Bergbahn von Söll oder Hopfgarten (Paragleiter-Bergfahrt), Start nahe dem Kreuz unterhalb des Gipfels', land:[47.50046,12.19417,'Landeplatz Söll'],
+  warn:'Nur den offiziellen Landeplatz ca. 500 m von der Talstation Söll nutzen (DHV). 50 m Mindestabstand zu Seilbahnen.',
+  info:'DHV-Datenbank: Startplatz 1, 1815 m NN, Startrichtung SO–S, Hauptstartplatz.',
+  win:{lift:'SkiWelt: Paragleiten im Winter mit eigenem Ticket angeboten.', ski:'Start im Skigebiet – Pistenregeln und Abstände zu Liften beachten.'},
+  links:[['DHV-Gelände Hohe Salve','https://service.dhv.de/db2/details.php?qi=glp_details&item=1309'],['SkiWelt Paragliding','https://skiwelt.at/paragliding']]},
+ {id:'hohesalve-2', name:'Hohe Salve Startplatz 2 (West/Nordwest)', reg:'Söll/Hopfgarten · AT', lat:47.46527, lon:12.20314, alt:1815, dirs:[292,270,315], lic:'?', ok:true, src:'DHV',
+  access:'Bergbahn von Söll oder Hopfgarten', land:[47.50046,12.19417,'Landeplatz Söll'],
+  info:'DHV-Datenbank: Startplatz 2, 1815 m NN, Startrichtung W–NW, schöner Wiesenhang.',
+  win:{lift:'SkiWelt: Paragleiten im Winter mit eigenem Ticket.', ski:'Start im Skigebiet – Pistenregeln beachten.'},
+  links:[['DHV-Gelände Hohe Salve','https://service.dhv.de/db2/details.php?qi=glp_details&item=1309']]},
+ {id:'hohesalve-3', name:'Hohe Salve Startplatz 3 (Süd, Kapelle)', reg:'Söll/Hopfgarten · AT', lat:47.46451, lon:12.20467, alt:1763, dirs:[157,135,180], lic:'?', ok:true, src:'DHV',
+  access:'Bergbahn von Söll oder Hopfgarten', land:[47.50046,12.19417,'Landeplatz Söll'],
+  warn:'Steiler Südstartplatz auf der Südseite der Kapelle (DHV).',
+  info:'DHV-Datenbank: Startplatz 3, 1763 m NN, Startrichtung SO–S.',
+  win:{lift:'SkiWelt: Paragleiten im Winter mit eigenem Ticket.', ski:'Start im Skigebiet – Pistenregeln beachten.'},
+  links:[['DHV-Gelände Hohe Salve','https://service.dhv.de/db2/details.php?qi=glp_details&item=1309']]},
+ {id:'choralpe-1', name:'Choralpe Startplatz 1 (West)', reg:'Westendorf · AT', lat:47.41879, lon:12.24397, alt:1797, dirs:[247,225,270], lic:'?', ok:true, src:'DHV',
+  access:'Alpenrosenbahn (Paragleiter-Bergfahrt), wenige Gehminuten von der Bergstation', land:[47.42853,12.21246,'Landeplatz Talstation'],
+  info:'DHV-Datenbank: Startplatz 1, 1797 m NN, Startrichtung SW–W, großer, etwas welliger Weststartplatz. Starts auch im Winter möglich.',
+  win:{lift:'SkiWelt Westendorf: Winter-Paragleiten mit eigenem Ticket.', ski:'Start im Skigebiet – Regeln bei der Flugschule erfragen.'},
+  links:[['DHV-Gelände Choralpe','https://service.dhv.de/db2/details.php?qi=glp_details&item=1208'],['SkiWelt Westendorf Paragliding','https://www.skiwelt.at/westendorf/en/paragliding.html']]},
+ {id:'choralpe-2', name:'Choralpe Startplatz 2 (Ost)', reg:'Westendorf · AT', lat:47.42090, lon:12.24544, alt:1742, dirs:[90,45,135], lic:'?', ok:true, src:'DHV',
+  access:'Alpenrosenbahn, Grat nördlich der Bergstation', land:[47.42853,12.21246,'Landeplatz Talstation'],
+  info:'DHV-Datenbank: Startplatz 2, 1742 m NN, Startrichtung NO–SO.',
+  win:{lift:'SkiWelt Westendorf: Winter-Paragleiten mit eigenem Ticket.', ski:'Start im Skigebiet.'},
+  links:[['DHV-Gelände Choralpe','https://service.dhv.de/db2/details.php?qi=glp_details&item=1208']]},
+ {id:'choralpe-3', name:'Choralpe Startplatz 3 (Nord)', reg:'Westendorf · AT', lat:47.42143, lon:12.24528, alt:1734, dirs:[22,0,45], lic:'?', ok:true, src:'DHV',
+  access:'Alpenrosenbahn, Ende des Bergrückens nördlich der Bergstation', land:[47.42853,12.21246,'Landeplatz Talstation'],
+  warn:'Enger und steiler als der Weststart (DHV).',
+  info:'DHV-Datenbank: Startplatz 3, 1734 m NN, Startrichtung N–NO, kleine Wiesenfläche.',
+  win:{lift:'SkiWelt Westendorf: Winter-Paragleiten mit eigenem Ticket.', ski:'Start im Skigebiet.'},
+  links:[['DHV-Gelände Choralpe','https://service.dhv.de/db2/details.php?qi=glp_details&item=1208']]},
+ {id:'hahnenkamm-1', name:'Hahnenkamm Startplatz 1 (Nord)', reg:'Kitzbühel · AT', lat:47.42664, lon:12.37089, alt:1625, dirs:[0,337,22], lic:'?', ok:true, src:'DHV',
+  access:'Hahnenkammbahn',
+  info:'DHV-Datenbank: Startplatz 1, 1625 m NN, Startrichtung N.',
+  win:{lift:'KitzSki: volle Skiverbindung ab 11.12.2026.', ski:'Mitten im Skigebiet (Streif) – Startregeln bei Skibetrieb vorher bei KitzSki/Flugschule erfragen.'},
+  links:[['DHV-Gelände Hahnenkamm','https://service.dhv.de/db2/details.php?qi=glp_details&item=1425']]},
+ {id:'hahnenkamm-2', name:'Hahnenkamm Startplatz 2 (Südost)', reg:'Kitzbühel · AT', lat:47.42480, lon:12.37034, alt:1650, dirs:[135,112,157], lic:'?', ok:true, src:'DHV',
+  access:'Hahnenkammbahn',
+  info:'DHV-Datenbank: Startplatz 2, 1650 m NN, Startrichtung SO.',
+  win:{lift:'KitzSki: volle Skiverbindung ab 11.12.2026.', ski:'Im Skigebiet – Startregeln bei Skibetrieb vorher erfragen.'},
+  links:[['DHV-Gelände Hahnenkamm','https://service.dhv.de/db2/details.php?qi=glp_details&item=1425']]},
+ {id:'bischling-o', name:'Bischling Startplatz Ost', reg:'Werfenweng · AT', lat:47.46406, lon:13.29908, alt:1818, dirs:[90,67,112], lic:'?', ok:true, src:'DHV',
+  access:'Ikarus-Bahn, Start an der Bergstation (Tagestickets für Paragleiter)', land:[47.45923,13.26994,'Landeplatz Bischling'],
+  warn:'Pongau: bei Südföhn besonders exponiert.',
+  info:'DHV-Datenbank: Startplatz Ost, 1818 m NN, Startrichtung O. Laut DHV einsteigerfreundliches Gelände für alle Jahreszeiten und fast alle Windrichtungen.',
   win:{lift:'Lifte Dezember bis Ostern in Betrieb.', ski:'Beliebtes Winterfluggebiet, Start im Skigebiet auf Schnee – Infotafel am Start beachten.'},
-  links:[['Holfuy Bischling','https://holfuy.com/de/weather/1862'],['Werfenweng Winter-Paragleiten','https://www.werfenweng.eu/en/holiday/winter-spring/paragliding/']]},
- {id:'gaisberg', name:'Gaisberg (Nord/Ost/West)', reg:'Salzburg · AT', lat:47.8056, lon:13.1125, alt:1280, dirs:[0,45,90,270,315], lic:'?', ok:true,
-  access:'Auto (Gaisbergstraße) oder Gaisbergbus', warn:'Liegt in der CTR Salzburg: Fliegen nur bei aktivierter TRA – vor dem Start prüfen!',
-  info:'Wiesenstartplätze für fast alle Windrichtungen außer SO–S.',
+  links:[['DHV-Gelände Bischling','https://service.dhv.de/db2/details.php?qi=glp_details&item=1391'],['Holfuy Bischling','https://holfuy.com/de/weather/1862'],['Werfenweng Winter-Paragleiten','https://www.werfenweng.eu/en/holiday/winter-spring/paragliding/']]},
+ {id:'bischling-s', name:'Bischling Startplatz Süd', reg:'Werfenweng · AT', lat:47.46200, lon:13.29817, alt:1818, dirs:[180,157,202], lic:'?', ok:true, src:'DHV',
+  access:'Ikarus-Bahn', land:[47.45923,13.26994,'Landeplatz Bischling'], warn:'Pongau: bei Südföhn besonders exponiert.',
+  info:'DHV-Datenbank: Startplatz Süd, 1818 m NN, Startrichtung S.',
+  win:{lift:'Lifte Dezember bis Ostern in Betrieb.', ski:'Start im Skigebiet auf Schnee.'},
+  links:[['DHV-Gelände Bischling','https://service.dhv.de/db2/details.php?qi=glp_details&item=1391']]},
+ {id:'bischling-w', name:'Bischling Startplatz West', reg:'Werfenweng · AT', lat:47.46231, lon:13.29747, alt:1817, dirs:[225,202,247], lic:'?', ok:true, src:'DHV',
+  access:'Ikarus-Bahn', land:[47.45923,13.26994,'Landeplatz Bischling'], warn:'Pongau: bei Südföhn besonders exponiert.',
+  info:'DHV-Datenbank: Startplatz West, 1817 m NN, Startrichtung SW.',
+  win:{lift:'Lifte Dezember bis Ostern in Betrieb.', ski:'Start im Skigebiet auf Schnee.'},
+  links:[['DHV-Gelände Bischling','https://service.dhv.de/db2/details.php?qi=glp_details&item=1391']]},
+ {id:'gaisberg-1', name:'Gaisberg Startplatz 1 (Südwest/West)', reg:'Salzburg · AT', lat:47.80324, lon:13.10971, alt:1257, dirs:[247,225,270], lic:'?', ok:true, src:'DHV',
+  access:'Auto (Gaisbergstraße) oder Gaisbergbus', warn:'Liegt in der CTR Salzburg: Fliegen nur nach Aktivierung der TRA (DHV)!',
+  info:'DHV-Datenbank: Startplatz 1, 1257 m NN, Startrichtung SW–W.',
   win:{lift:'Keine Bahn nötig – Straße im Winter auf Glätte prüfen.', ski:'Kein Skigebiet.'},
-  links:[['Fluggebiet Gaisberg','http://www.paragleiter.com/gaisberg/startplatze/'],['FlyForFun','https://flyforfun.at']]},
- {id:'zwoelferhorn', name:'Zwölferhorn', reg:'St. Gilgen · AT', lat:47.7440, lon:13.3520, alt:1510, dirs:[0,315,45], lic:'?', ok:true,
-  access:'Zwölferhorn-Seilbahn, 5 min zum Startplatz am Gipfelhang', warn:'Bei Westwind turbulentes, gefährliches Lee (lt. örtlicher Flugschule).',
-  info:'Startrichtung NW–NO (lt. Seilbahn-Info). Koordinate ca.',
+  links:[['DHV-Gelände Gaisberg','https://service.dhv.de/db2/details.php?qi=glp_details&popup=1&item=1298'],['Fluggebiet Gaisberg','http://www.paragleiter.com/gaisberg/startplatze/']]},
+ {id:'gaisberg-2', name:'Gaisberg Startplatz 2 (Nordwest/Nord)', reg:'Salzburg · AT', lat:47.80452, lon:13.11027, alt:1256, dirs:[337,315,0], lic:'?', ok:true, src:'DHV',
+  access:'Auto oder Gaisbergbus', warn:'CTR Salzburg: nur nach Aktivierung der TRA!',
+  info:'DHV-Datenbank: Startplatz 2, 1256 m NN, Startrichtung NW–N.',
+  win:{lift:'Keine Bahn nötig.', ski:'Kein Skigebiet.'},
+  links:[['DHV-Gelände Gaisberg','https://service.dhv.de/db2/details.php?qi=glp_details&popup=1&item=1298']]},
+ {id:'gaisberg-3', name:'Gaisberg Startplatz Nord/Nordost', reg:'Salzburg · AT', lat:47.80488, lon:13.11394, alt:1263, dirs:[22,0,45], lic:'?', ok:true, src:'DHV',
+  access:'Auto oder Gaisbergbus', warn:'CTR Salzburg: nur nach Aktivierung der TRA! Kleine Startschneise (DHV).',
+  info:'DHV-Datenbank: Startplatz 1263 m NN, Startrichtung N–NO.',
+  win:{lift:'Keine Bahn nötig.', ski:'Kein Skigebiet.'},
+  links:[['DHV-Gelände Gaisberg','https://service.dhv.de/db2/details.php?qi=glp_details&popup=1&item=1298']]},
+ {id:'zwoelferhorn', name:'Zwölferhorn Startplatz 1', reg:'St. Gilgen · AT', lat:47.74271, lon:13.35175, alt:1505, dirs:[0,315,45], lic:'?', ok:true, src:'DHV',
+  access:'Zwölferhorn-Seilbahn, Wiesenstartplatz oberhalb der Bergstation', land:[47.76736,13.35828,'Landeplatz St. Gilgen'],
+  warn:'Bei Westwind turbulentes, gefährliches Lee (lt. örtlicher Flugschule).',
+  info:'DHV-Datenbank: Startplatz 1, 1505 m NN, Startrichtung NW–NO. Ein weiterer Startplatz Richtung Osten ist über einen kleinen Abstieg Richtung Nordosten erreichbar.',
   win:{lift:'Seilbahn Winter 20.11.2026–31.03.2027 täglich 9–16 Uhr.', closed:[['2027-01-07','2027-01-29','Revision']], ski:'Seit 2019 keine Pisten mehr – keine Konflikte mit Skibetrieb.'},
-  links:[['Zwölferhorn-Seilbahn','https://www.zwoelferhorn.at'],['Flugschule Salzkammergut','https://paragleiten.net']]},
- {id:'zwieselalm', name:'Zwieselalm', reg:'Gosau · AT', lat:47.5530, lon:13.4830, alt:1550, dirs:[45,22,67], lic:'?', ok:false,
-  access:'Panorama-Jet Zwieselalm (Skiregion Dachstein West)', info:'Startrichtung und Koordinate recherchiert, nicht amtlich bestätigt – bitte im Popup korrigieren.',
-  win:{lift:'Dachstein West: durchgehender Skibetrieb im Winter (Vorjahr Anfang Dez. bis Anfang April).', ski:'Start im Skigebiet – Regeln für Paragleiter bei Skibetrieb vor Ort erfragen.'},
-  links:[]},
- {id:'schmitten', name:'Schmittenhöhe', reg:'Zell am See · AT', lat:47.3290, lon:12.7370, alt:1960, dirs:[0,45,90,135,180,225,270,315], lic:'?', ok:false,
-  access:'Schmittenhöhebahn (oder zu Fuß)', warn:'Achtung bei West-/Nordwind und Föhn. Landeplatz Fürth liegt direkt am Flugplatz Zell am See – Luftraumregeln strikt beachten.',
-  info:'Mehrere Startplätze für fast alle Richtungen – Startrichtung vor Ort wählen.',
-  win:{lift:'Großes Skigebiet (77 km Pisten) im Winterbetrieb.', ski:'Pisten ab 16 Uhr zur Präparierung gesperrt; Start im Skigebiet – Regeln bei Ikarus Pinzgau erfragen.'},
-  links:[['Schmitten Paragleiter-Info','https://www.schmitten.at/en/Schmitten-for/Paraglider'],['Ikarus Pinzgau','https://www.ikarus-pinzgau.com']]}
+  links:[['DHV-Gelände Zwölferhorn','https://service.dhv.de/db2/details.php?qi=glp_details&item=1424'],['Zwölferhorn-Seilbahn','https://www.zwoelferhorn.at']]},
+ {id:'zwieselalm', name:'Zwieselalm (Gosau)', reg:'Gosau · AT', lat:47.53875, lon:13.47703, alt:1568, dirs:[180,225,45], lic:'?', ok:true, src:'DHV',
+  access:'Bergbahn Dachstein West (Zwieselalm), nur Gleitschirm', land:[47.54452,13.50276,'Landeplatz 1 Hintertal'],
+  warn:'Kein behördlich genehmigter Startplatz – Starten und Landen wird von Grundbesitzern und Liftgesellschaft nur toleriert (DHV).',
+  info:'DHV-Datenbank: Startplatz 1568 m NN, Startrichtungen S, SW, NO.',
+  win:{lift:'Dachstein West: durchgehender Skibetrieb im Winter.', ski:'Start im Skigebiet – Regeln vor Ort erfragen.'},
+  links:[['DHV-Gelände Zwieselalm','https://service.dhv.de/db2/details.php?qi=glp_details&item=1420']]},
+ {id:'schmitten-1', name:'Schmittenhöhe Startplatz 1 (Areit)', reg:'Zell am See · AT', lat:47.32303, lon:12.73692, alt:1869, dirs:[157,135,180], lic:'?', ok:true, src:'DHV',
+  access:'Areitbahn, Start neben der Bergstation', land:[47.28686,12.74586,'Landeplatz Fürth'],
+  warn:'Unweit des Landeplatzes liegt der Flugplatz Zell am See – vorgeschriebene Höhen unbedingt einhalten (DHV).',
+  info:'DHV-Datenbank: Startplatz 1, 1869 m NN, Startrichtung SO–S. Weitere Startplätze nach S, SW und NW.',
+  win:{lift:'Großes Skigebiet im Winterbetrieb.', ski:'Pisten ab 16 Uhr zur Präparierung gesperrt; Start im Skigebiet – Regeln bei der Flugschule erfragen.'},
+  links:[['DHV-Gelände Schmittenhöhe','https://service.dhv.de/db2/details.php?qi=glp_details&item=1269'],['Schmitten Paragleiter-Info','https://www.schmitten.at/en/Schmitten-for/Paraglider']]},
+ {id:'schmitten-2', name:'Schmittenhöhe Startplatz 2 (Gipfel)', reg:'Zell am See · AT', lat:47.32846, lon:12.73715, alt:1942, dirs:[157,135,180], lic:'?', ok:true, src:'DHV',
+  access:'Schmittenhöhebahn', land:[47.28686,12.74586,'Landeplatz Fürth'],
+  warn:'Flugplatz Zell am See nahe dem Landeplatz – Höhenvorgaben einhalten (DHV).',
+  info:'DHV-Datenbank: Startplatz 2, 1942 m NN, Startrichtung SO–S.',
+  win:{lift:'Großes Skigebiet im Winterbetrieb.', ski:'Start im Skigebiet – Regeln erfragen.'},
+  links:[['DHV-Gelände Schmittenhöhe','https://service.dhv.de/db2/details.php?qi=glp_details&item=1269']]}
 ];
 
 const DIRN = ['N','NO','O','SO','S','SW','W','NW'];
@@ -515,11 +607,28 @@ const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{max
 const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
 const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Bild © Esri'});
 const overlays = {};
-const corrLayer = L.layerGroup().addTo(map);
+const corrLayer = L.layerGroup(), voltLayer = L.layerGroup(), leeLayer = L.layerGroup(), packLayer = L.layerGroup();
+const LAYERS = [
+  {k:'corr', l:corrLayer, n:'Abflugkorridor', c:'#2fbf71'},
+  {k:'volt', l:voltLayer, n:'Landevolte am Landeplatz', c:'#4fc1c6'},
+  {k:'lee',  l:leeLayer,  n:'Leegebiete / Gefahrenzonen', c:'#e8452c'},
+  {k:'pack', l:packLayer, n:'Abbauplatz', c:'#b48cff'}];
+let lay = Object.assign({corr:true, volt:true, lee:true, pack:true}, LS.get('lay',{}));
+let packs = LS.get('packs',{});
+function applyLayers(){ LAYERS.forEach(o=>{ if (lay[o.k]) o.l.addTo(map); else map.removeLayer(o.l); }); }
+const LyrCtl = L.Control.extend({options:{position:'topright'}, onAdd(){
+  const d = L.DomUtil.create('details','lyr');
+  if (!matchMedia('(max-width: 820px)').matches) d.open = true;
+  d.innerHTML = '<summary>Ebenen</summary>'+LAYERS.map(o=>`<label><input type="checkbox" data-lay="${o.k}" ${lay[o.k]?'checked':''}><i style="background:${o.c}"></i>${o.n}</label>`).join('')+
+    '<small>Volte und Lee sind Schemata aus dem Modellwind des gewählten Tages – maßgeblich sind Landeplatztafel, Windsack und Geländeeinweisung.</small>';
+  L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+  d.addEventListener('change', e=>{ const k=e.target.dataset.lay; if(!k) return; lay[k]=e.target.checked; LS.set('lay',lay); applyLayers(); });
+  return d; }});
+applyLayers();
 let layerCtl;
 function buildLayers(){
   if (layerCtl) map.removeControl(layerCtl);
-  Object.entries(overlays).forEach(([k,l])=>{ if(k!=='Abflugkorridore') map.removeLayer(l); });
+  Object.values(overlays).forEach(l=>map.removeLayer(l));
   for (const k in overlays) delete overlays[k];
   if (settings.aip){
     overlays['Lufträume (openAIP)'] = L.tileLayer('https://{s}.api.tiles.openaip.net/api/data/openaip/{z}/{x}/{y}.png?apiKey='+encodeURIComponent(settings.aip),
@@ -527,10 +636,10 @@ function buildLayers(){
     overlays['Lufträume (openAIP)'].addTo(map);
   }
   if (settings.cust){ overlays['Eigene Karte'] = L.tileLayer(settings.cust,{maxZoom:16,opacity:.85}); }
-  overlays['Abflugkorridore'] = corrLayer;
   layerCtl = L.control.layers({'Topografisch (OpenTopoMap)':topo,'Straßenkarte (OSM)':osm,'Satellit (Esri)':sat}, overlays, {collapsed:true}).addTo(map);
 }
 buildLayers();
+new LyrCtl().addTo(map);
 L.circleMarker([HOME.lat,HOME.lon],{radius:6,color:'#fff',weight:2,fillColor:'#4fc1c6',fillOpacity:1}).addTo(map).bindTooltip('Traunstein');
 
 const COL = {g:'#2fbf71',y:'#f2c94c',r:'#e8452c',o:'#6b7392'};
@@ -542,6 +651,64 @@ function icon(s, st){
 }
 const markers = {};
 let landLayer = L.layerGroup().addTo(map);
+
+/* ---------- Landevolte, Lee, Abbauplatz ---------- */
+const landKey = s => s.land ? s.land[0].toFixed(4)+','+s.land[1].toFixed(4) : null;
+/* Talwind-Näherung am Landeplatz: Modellwind ~1000 m (900 hPa), Mittel im Zeitfenster */
+function landWind(i){ if (!wx) return null; return avgWind(wx[i].hourly, '900hPa', hoursOfDay(dayIdx)); }
+function arrowHead(p, brg, col){
+  const a = dest(p[0],p[1],brg+150,60), b = dest(p[0],p[1],brg-150,60);
+  return L.polygon([p,a,b],{color:col,weight:1,fillColor:col,fillOpacity:1,interactive:false});
+}
+function drawVolte(s, i){
+  const w = landWind(i), P = [s.land[0], s.land[1]];
+  const calm = !w || w.ws < 5, wd = w ? w.wd : 0;
+  const col = !w ? '#6b7392' : w.ws<=15 ? '#4fc1c6' : w.ws<=25 ? '#f2c94c' : '#e8452c';
+  const Pf = dest(P[0],P[1],wd+180,250);            /* Beginn Endanflug */
+  const Pb = dest(Pf[0],Pf[1],wd-90,220);           /* Beginn Queranflug */
+  const Pd = dest(Pb[0],Pb[1],wd,450);              /* Beginn Gegenanflug */
+  const st = {color:col, weight:3, opacity:.95, dashArray: calm?'6 6':null};
+  const g = L.layerGroup().addTo(voltLayer);
+  L.circle(dest(Pd[0],Pd[1],wd-90,10),{radius:120,color:col,weight:1.5,dashArray:'3 5',fillOpacity:.06}).addTo(g)
+    .bindTooltip('Positionsraum: Höhe abbauen (Achten)',{className:'volt'});
+  L.polyline([Pd,Pb],st).addTo(g).bindTooltip('Gegenanflug',{className:'volt',sticky:true});
+  L.polyline([Pb,Pf],st).addTo(g).bindTooltip('Queranflug',{className:'volt',sticky:true});
+  L.polyline([Pf,P],Object.assign({},st,{weight:4})).addTo(g).bindTooltip('Endanflug gegen den Wind',{className:'volt',sticky:true});
+  arrowHead(Pb, wd+180, col).addTo(g); arrowHead(Pf, wd+90, col).addTo(g); arrowHead(P, wd, col).addTo(g);
+  const txt = !w ? 'Keine Winddaten' : calm ? 'Schwachwind ('+Math.round(w.ws)+' km/h) – Landerichtung am Windsack festlegen'
+            : 'Landung Richtung '+dir16(wd)+' (gegen '+Math.round(w.ws)+' km/h aus '+dir16(wd)+')';
+  L.circleMarker(P,{radius:6,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).addTo(g)
+    .bindTooltip('<b>'+esc(s.land[2])+'</b><br>'+esc(txt)+'<br><span style="color:#9aa6cf">Schema Linksvolte – Seite laut Landeplatztafel</span>',{className:'volt'});
+}
+function drawLee(s, i){
+  if (!wx || s.lic==='B') return;
+  const w = avgWind(wx[i].hourly, levelFor(s.alt), hoursOfDay(dayIdx));
+  if (!w || w.ws < 8) return;
+  const brg = w.wd + 180, len = Math.max(1000, Math.min(4000, w.ws*120)), hw = 32;
+  const pts = [dest(s.lat,s.lon,w.wd,150)];
+  for (let a=-hw; a<=hw; a+=8) pts.push(dest(s.lat,s.lon,brg+a,len));
+  const col = w.ws>=20 ? '#e8452c' : '#f2994a';
+  L.polygon(pts,{color:col,weight:1.5,dashArray:'5 5',fillColor:col,fillOpacity:.16}).addTo(leeLayer)
+    .bindTooltip('<b>Leegebiet '+esc(s.name.split(' ')[0])+'</b><br>Wind '+Math.round(w.ws)+' km/h aus '+dir16(w.wd)+' auf '+s.alt+' m – Rotor/Abwind möglich<br><span style="color:#9aa6cf">Schätzung aus Modellwind</span>',{className:'volt',sticky:true});
+}
+function drawHazards(s){
+  (s.haz||[]).forEach(h=>{
+    if (h.c) L.circle([h.c[0],h.c[1]],{radius:h.r||1000,color:'#e8452c',weight:2,fillColor:'#e8452c',fillOpacity:.1}).addTo(leeLayer).bindTooltip(esc(h.t),{className:'volt',sticky:true});
+  });
+}
+function drawPack(s){
+  const k = landKey(s), P = packs[k];
+  if (P){
+    L.marker(P,{icon:L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],html:'<div style="width:26px;height:26px;border-radius:6px;background:#b48cff;color:#0b1433;font:800 14px/26px sans-serif;text-align:center;border:2px solid #0b1433">A</div>'})})
+      .addTo(packLayer).bindTooltip('Abbauplatz '+esc(s.land[2])+' (selbst gesetzt) – antippen zum Löschen',{className:'volt'})
+      .on('click',()=>{ if(confirm('Abbauplatz entfernen?')){ delete packs[k]; LS.set('packs',packs); render(); } });
+  } else {
+    L.circle([s.land[0],s.land[1]],{radius:90,color:'#b48cff',weight:2,dashArray:'2 6',fillOpacity:0}).addTo(packLayer)
+      .bindTooltip('Abbauplatz: Lage nicht im DHV-Datensatz. Immer am Rand, außerhalb der Landefläche – siehe Landeplatztafel. Antippen, um ihn selbst zu setzen.',{className:'volt',sticky:true})
+      .on('click',()=>{ packMode = k; $('status').textContent='Tippe auf die Stelle des Abbauplatzes am '+s.land[2]+' …'; });
+  }
+}
+let packMode = null;
 
 /* ---------- Popup ---------- */
 function popupHtml(s, i){
@@ -567,6 +734,7 @@ function popupHtml(s, i){
    ${wx&&day&&day.best&&day.best.ws!=null?`<div class="info"><b>Wind auf Starthöhe ${s.alt} m ab ${wx[i].hourly.time[day.best.h].slice(11,16)} Uhr:</b> ${Math.round(day.best.ws)} km/h aus ${dir16(day.best.wd)} · Böen ${Math.round(day.best.g)} km/h · Höhenwind 3000 m ${Math.round(day.best.h7)} km/h</div>`:''}
    ${day?`<div class="info"><b>${{g:'Passt',y:'Grenzwertig',r:'Nicht fliegen',o:'Ausgeschlossen'}[day.st]}</b> im gewählten Zeitfenster${day.best&&day.st!=='r'?' – beste Stunde '+wx[i].hourly.time[day.best.h].slice(11,16)+' Uhr':''}${day.why.length?' · '+esc(day.why.join(', ')):''}</div>`:''}
    ${wx&&s.lic!=='B'?`<div class="meta" style="margin:4px 0">Startrichtungen &amp; Abflugkorridore:</div><div class="chips">${launchesOf(s).map(l=>{const r=rateDay(s,i,dayIdx,l.set);return `<span class="lc ${r.st}" title="${esc(r.why.join(', ')||'passt')}">${esc(l.name||dirName(l.dir))} ${Math.round(((l.dir%360)+360)%360)}°</span>`}).join('')}</div>`:''}
+   ${s.land?(()=>{const w=landWind(i);return `<div class="info"><b>Landeplatz:</b> ${esc(s.land[2])}${w?(w.ws<5?' · Schwachwind – Landerichtung am Windsack festlegen':' · Endanflug heute etwa Richtung '+dir16(w.wd)+' (Modellwind ~1000 m: '+Math.round(w.ws)+' km/h aus '+dir16(w.wd)+')'):''}${packs[landKey(s)]?' · Abbauplatz gesetzt':''}</div>`})():''}
    ${s.warn?`<div class="warn">${esc(s.warn)}</div>`:''}
    ${s.win?`<div class="${s.win.skiBan||(wx&&liftNote(s,dayKeys()[dayIdx]))?'warn':'info'}"><b>Winterbetrieb:</b> ${wx&&liftNote(s,dayKeys()[dayIdx])?'<b>'+esc(liftNote(s,dayKeys()[dayIdx]))+'.</b> ':''}${esc(s.win.lift||'')} ${esc(s.win.ski||'')}</div>`:''}
    ${s.info?`<div class="info">${esc(s.info)}</div>`:''}
@@ -632,7 +800,8 @@ function renderDays(){
 
 function render(){
   Object.values(markers).forEach(m=>map.removeLayer(m));
-  landLayer.clearLayers(); corrLayer.clearLayers();
+  landLayer.clearLayers(); corrLayer.clearLayers(); voltLayer.clearLayers(); leeLayer.clearLayers(); packLayer.clearLayers();
+  const doneLand = new Set(), doneLee = [];
   for (const k in markers) delete markers[k];
   const rated = sites.map((s,i)=>({s,i,day: wx?rateDay(s,i,dayIdx):{st:'o',why:[],best:null}}));
   rated.forEach(({s,i,day})=>{
@@ -641,6 +810,9 @@ function render(){
     markers[s.id] = m;
     m.bindTooltip(`${s.alt} m`, {permanent:true, direction:'bottom', offset:[0,14], className:'altlbl'});
     if (s.land) L.circleMarker([s.land[0],s.land[1]],{radius:4,color:'#4fc1c6',weight:2,fillOpacity:0}).addTo(landLayer).bindTooltip(s.land[2]);
+    if (s.land && !doneLand.has(landKey(s))){ doneLand.add(landKey(s)); drawVolte(s,i); drawPack(s); }
+    if (!doneLee.some(p=>km(p[0],p[1],s.lat,s.lon)<2)){ doneLee.push([s.lat,s.lon]); drawLee(s,i); }
+    drawHazards(s);
     if (s.lic!=='B') launchesOf(s).forEach(l=>{
       const st = wx ? rateDay(s,i,dayIdx,l.set).st : 'o';
       const pg = L.polygon(corridorPts(s,l),{color:COL[st],weight:1.5,fillColor:COL[st],fillOpacity:st==='g'?.32:.18,className:st==='g'?'corr-fly':''}).addTo(corrLayer);
@@ -741,6 +913,7 @@ $('resetSites').addEventListener('click', ()=>{ overrides={}; LS.set('overrides'
 let addMode = false;
 $('addMode').addEventListener('click', ()=>{ addMode=true; dlg.close(); $('status').textContent='Klicke in die Karte, wo der neue Startplatz liegt …'; });
 map.on('click', e=>{
+  if (packMode){ packs[packMode]=[e.latlng.lat,e.latlng.lng]; LS.set('packs',packs); packMode=null; $('status').textContent=''; render(); return; }
   if (!addMode) return; addMode=false;
   const name = prompt('Name des Startplatzes:'); if (!name) { $('status').textContent=''; return; }
   const alt = +prompt('Starthöhe in m:', '1400') || 1400;
