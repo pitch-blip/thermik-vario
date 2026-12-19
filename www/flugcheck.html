@@ -97,6 +97,10 @@ h3{font:800 15px "Red Hat Display";margin:16px 0 8px;color:var(--mute)}
 b.alt{color:#eef1fb;font-weight:800}
 .leaflet-tooltip.altlbl{background:#0b1433;color:#eef1fb;border:1px solid #26325e;border-radius:6px;padding:1px 5px;font:700 11px "Red Hat Text",sans-serif;box-shadow:none}
 .leaflet-tooltip.altlbl::before{display:none}
+/* Übersicht (Zoom < 11): Höhenschilder ausblenden, Landeplätze und Startplatz-Marker kleiner – sonst verdecken sie Thermik und Lee */
+#map.zlow .leaflet-tooltip.altlbl{display:none}#map.zlow .lmk>div{transform:scale(.65)}
+#map.zlow .mk svg{transform:scale(.6)}#map.zlow .mk .pulse{transform:scale(.6)}
+.lyr em{font-style:normal;color:#9aa6cf;font-size:11px;margin-left:auto;padding-left:6px;white-space:nowrap}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:1200;background:#0b1433;border-top:1px solid #26325e;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5);max-height:72vh;display:flex;flex-direction:column}
 #sheet[hidden]{display:none}
 #sheet .grab{display:flex;justify-content:flex-end;padding:8px 10px 0}
@@ -954,8 +958,8 @@ function applyLayers(){ LAYERS.forEach(o=>{ if (lay[o.k]) o.l.addTo(map); else m
 const LyrCtl = L.Control.extend({options:{position:'topright'}, onAdd(){
   const d = L.DomUtil.create('details','lyr');
   if (!matchMedia('(max-width: 820px)').matches) d.open = true;
-  d.innerHTML = '<summary>Ebenen</summary>'+LAYERS.map(o=>`<label><input type="checkbox" data-lay="${o.k}" ${lay[o.k]?'checked':''}><i style="background:${o.c}"></i>${o.n}</label>`).join('')+
-    '<small>Volte, Thermik und Lee sind Schätzungen aus dem Wettermodell des gewählten Tages – maßgeblich sind Landeplatztafel, Windsack und Geländeeinweisung.</small>';
+  d.innerHTML = '<summary>Ebenen</summary>'+LAYERS.map(o=>`<label><input type="checkbox" data-lay="${o.k}" ${lay[o.k]?'checked':''}><i style="background:${o.c}"></i>${o.n}<em data-cnt="${o.k}"></em></label>`).join('')+
+    '<small>In der Übersicht sind Marker verkleinert, Höhenangaben erscheinen ab näherem Zoom. Volte, Thermik und Lee sind Schätzungen aus dem Wettermodell des gewählten Tages – maßgeblich sind Landeplatztafel, Windsack und Geländeeinweisung.</small>';
   L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
   d.addEventListener('change', e=>{ const k=e.target.dataset.lay; if(!k) return; lay[k]=e.target.checked; LS.set('lay',lay); applyLayers(); });
   return d; }});
@@ -975,6 +979,8 @@ function buildLayers(){
 }
 buildLayers();
 new LyrCtl().addTo(map);
+function zoomCls(){ map.getContainer().classList.toggle('zlow', map.getZoom() < 11); }
+map.on('zoomend', zoomCls); zoomCls();
 L.circleMarker([HOME.lat,HOME.lon],{radius:6,color:'#fff',weight:2,fillColor:'#4fc1c6',fillOpacity:1}).addTo(map).bindTooltip('Traunstein');
 
 const COL = {g:'#2fbf71',y:'#f2c94c',r:'#e8452c',o:'#6b7392'};
@@ -1024,7 +1030,7 @@ function drawLee(s, i){
   const pts = [dest(s.lat,s.lon,w.wd,150)];
   for (let a=-hw; a<=hw; a+=8) pts.push(dest(s.lat,s.lon,brg+a,len));
   const col = w.ws>=20 ? LEE2 : LEE;
-  L.polygon(pts,{color:col,weight:2,dashArray:'2 6',fillColor:col,fillOpacity:w.ws>=20?.28:.18}).addTo(leeLayer)
+  L.polygon(pts,{color:col,weight:2.5,dashArray:'6 4',fillColor:col,fillOpacity:w.ws>=20?.38:.26}).addTo(leeLayer)
     .bindTooltip('<b>Leegebiet '+esc(s.name.split(' ')[0])+'</b><br>Wind '+Math.round(w.ws)+' km/h aus '+dir16(w.wd)+' auf '+s.alt+' m – Rotor/Abwind möglich<br><span style="color:#9aa6cf">Schätzung aus Modellwind</span>',{className:'volt',sticky:true});
 }
 function drawHazards(s){
@@ -1057,7 +1063,7 @@ function drawLanding(ld){
   const shut = landClosed(ld, curDay());
   const ss = ld.sites.map(id=>sites.find(x=>x.id===id)).filter(Boolean);
   const dh = ss.length ? ss.map(x=>x.alt).filter((v,k,a)=>a.indexOf(v)===k).map(a=>ld.alt?a-ld.alt:null).filter(v=>v!=null) : [];
-  const m = L.marker([ld.lat, ld.lon],{icon:L.divIcon({className:'',iconSize:[24,24],iconAnchor:[12,12],
+  const m = L.marker([ld.lat, ld.lon],{icon:L.divIcon({className:'lmk',iconSize:[24,24],iconAnchor:[12,12],
     html:`<div style="width:24px;height:24px;border-radius:50%;background:${shut?'#6b7392':LANDC};color:#fff;font:800 13px/24px sans-serif;text-align:center;border:2px solid #0b1433;${shut?'text-decoration:line-through':''}">L</div>`})}).addTo(landLyr);
   m.bindTooltip(`<b>${esc(ld.name)}</b>${ld.alt?' · '+ld.alt+' m':''}${shut?' · <b style="color:#e8452c">'+esc(shut)+'</b>':''}`,{className:'volt',direction:'top',offset:[0,-10]});
   m.bindPopup(`<div class="pp"><h4>${esc(ld.name)}</h4><div class="facts"><div><b>${ld.alt?ld.alt+' m':'–'}</b><span>Höhe NN</span></div><div><b>${dh.length?Math.min(...dh)+'–'+Math.max(...dh)+' m':'–'}</b><span>Höhendifferenz</span></div></div>
@@ -1134,6 +1140,12 @@ function drawTherm(s, i){
   [1,0.62,0.3].forEach((f,k)=>L.circle(c,{radius:rad*f,color:THERM,weight:k?1:2,dashArray:k?'2 4':null,fillColor:THERM,fillOpacity:.10+0.06*k}).addTo(thermLayer).bindTooltip(tip,{className:'volt',sticky:true}));
 }
 
+function updLayerCounts(){
+  const n = { therm: thermLayer.getLayers().length/3, lee: leeLayer.getLayers().length, land: landLyr.getLayers().length, corr: corrLayer.getLayers().length };
+  const txt = { therm: !wx ? '' : n.therm ? Math.round(n.therm)+' Bereiche' : 'am gewählten Tag keine nutzbare',
+                lee: !wx ? '' : n.lee ? n.lee+' Zonen' : 'kein Wind ≥ 8 km/h' };
+  document.querySelectorAll('.lyr em[data-cnt]').forEach(e=>{ e.textContent = txt[e.dataset.cnt]||''; });
+}
 /* ---------- Startplatz-Diagramm (Stunden × Höhen) ---------- */
 const WCOL = [[10,'#eef1fb','#0b1433'],[15,'#9be3b4','#0b1433'],[20,'#f2c94c','#0b1433'],[30,'#f2994a','#0b1433'],[40,'#e8452c','#fff'],[1e9,'#1a1a1a','#fff']];
 const wcol = v => WCOL.find(c=>v<=c[0]);
@@ -1323,6 +1335,7 @@ function renderMain(){
       if (s.land && l.len>=1400) L.polyline([dest(s.lat,s.lon,l.dir,l.len||1200),[s.land[0],s.land[1]]],{color:COL[st],weight:1.5,dashArray:'4 6',opacity:.8}).addTo(corrLayer);
     });
   });
+  updLayerCounts();
   if (!wx){ $('list').innerHTML=''; return; }
   renderDays();
   /* Föhn-Banner */
