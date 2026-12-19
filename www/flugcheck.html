@@ -90,6 +90,17 @@ h3{font:800 15px "Red Hat Display";margin:16px 0 8px;color:var(--mute)}
 .note{font-size:12.5px;color:var(--mute);margin-top:14px}
 .note a{color:var(--acc)}
 #status{font-size:13px;color:var(--mute);margin-bottom:10px}
+.chips{grid-column:2/4;display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.lc{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#0b1433}
+.lc.g{background:#2fbf71}.lc.y{background:#f2c94c}.lc.r{background:#e8452c;color:#fff}.lc.o{background:#6b7392;color:#fff}
+.mk.fly .pulse{position:absolute;left:4px;top:4px;width:32px;height:32px;border-radius:50%;background:#2fbf71;animation:pulse 1.4s ease-out infinite;pointer-events:none}
+.mk svg{position:relative}
+@keyframes pulse{0%{transform:scale(.5);opacity:.85}100%{transform:scale(1.9);opacity:0}}
+.dot.blink{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(47,191,113,.7)}50%{opacity:.45;box-shadow:0 0 0 6px rgba(47,191,113,0)}}
+.site.flysite{border-color:#2fbf71}
+path.corr-fly{animation:cblink 1.6s ease-in-out infinite}
+@keyframes cblink{0%,100%{fill-opacity:.38}50%{fill-opacity:.12}}
 .tag{display:inline-block;margin:4px 0 0 0;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
 .tag.w{background:#4a3410;color:#f7d98a;margin-left:6px}
 #tabs{display:none}
@@ -250,6 +261,27 @@ const BASE_SITES = [
   access:'Brauneckbahn', warn:'Flugverbot bei Föhn! Bei SW–W oder SO–O starker Höhenverlust nach dem Start. Bei Ostwind Startplatz Garland, bei Nordwind Nordstart (lt. DHV-Geländetafel).',
   win:{lift:'Skisaison ca. Anfang Dez. bis Ende März, Bahn ca. 8:15–16:30.', ski:'Skigebiet: im Winter auf die Loipe im Landebereich achten (DHV); Pistenregeln am Start beim Verein erfragen.'},
   links:[['DHV Geländedaten','https://www.dhv.de/piloteninfos/gelaende-luftraum-natur/fluggelaende/gelaendedaten/']]},
+ {id:'rauschberg-n', name:'Rauschberg Nord (Rampe)', reg:'Ruhpolding · DE', lat:47.73330, lon:12.68560, alt:1650, dirs:[0,337,22], lic:'?', ok:true,
+  access:'Rauschbergbahn oder Hike & Fly', land:[47.75214,12.66556,'Landeplatz Fischerwirt'],
+  warn:'Enge Startplätze: sichere Starttechnik nötig, für Gleitschirm-Einsteiger anspruchsvoll (DCB/paragliding365). Keine Starts im Naturschutzgebiet auf der Südseite.',
+  info:'Rampe für Gleitschirm und Drachen. DHV-Startrichtung WNW–N, Höhe 1650 m.',
+  corr:[{dir:0,set:[0,337,22],name:'Nord-Rampe',len:1500}],
+  win:{lift:'Laut DHV-Datenbank derzeit kein Bahnbetrieb – Hike & Fly. Vor Ort prüfen.', ski:'Kein Skibetrieb. Start auf der ehemaligen Skipiste am Südhang nicht erlaubt.'},
+  links:[['DHV-Gelände Rauschberg','https://service.dhv.de/db2/details.php?qi=glp_details&item=335'],['DCB Ruhpolding','http://www.dcb-ruhpolding.de/index.php?cat=Fluggebiet&page=Rauschberg']]},
+ {id:'rauschberg-w', name:'Rauschberg West/Nordwest', reg:'Ruhpolding · DE', lat:47.73302, lon:12.68571, alt:1645, dirs:[292,270,315], lic:'?', ok:true,
+  access:'Rauschbergbahn oder Hike & Fly', land:[47.75214,12.66556,'Landeplatz Fischerwirt'],
+  warn:'Naturstartplatz mit Platz für nur einen Gleitschirm, Schwierigkeit „schwer“ (paragliding365).',
+  info:'Naturstartplatz für Gleitschirm und Drachen (DHV).',
+  corr:[{dir:292,set:[292,270,315],name:'West/Nordwest',len:1500}],
+  win:{lift:'Laut DHV-Datenbank derzeit kein Bahnbetrieb – Hike & Fly.', ski:'Kein Skibetrieb.'},
+  links:[['DHV-Gelände Rauschberg','https://service.dhv.de/db2/details.php?qi=glp_details&item=335']]},
+ {id:'rauschberg-so', name:'Rauschberg Südost', reg:'Ruhpolding · DE', lat:47.73285, lon:12.68610, alt:1640, dirs:[135,112,157], lic:'?', ok:true,
+  access:'Rauschbergbahn oder Hike & Fly',
+  warn:'Nur Gleitschirm. Keine Starts im Naturschutzgebiet auf der Südseite – nur den markierten Startplatz im Gipfelbereich nutzen.',
+  info:'Naturstartplatz für Gleitschirm (DHV). Landeplatz laut DCB.',
+  corr:[{dir:135,set:[135,112,157],name:'Südost',len:1500}],
+  win:{lift:'Laut DHV-Datenbank derzeit kein Bahnbetrieb – Hike & Fly.', ski:'Kein Skibetrieb.'},
+  links:[['DCB Ruhpolding','http://www.dcb-ruhpolding.de/index.php?cat=Fluggebiet&page=Rauschberg']]},
  {id:'hochfelln', name:'Hochfelln', reg:'Bergen · DE', lat:47.7633, lon:12.5577, alt:1660, dirs:[0], lic:'B', ok:false,
   access:'Hochfellnseilbahn', warn:'B-Lizenz erforderlich – für dich ausgeschlossen.', links:[]},
  /* ---------- Österreich ---------- */
@@ -362,16 +394,34 @@ function liftNote(s, day){
   return '';
 }
 const worst = (...a) => a.reduce((m,x)=>RANK[x]>RANK[m]?x:m,'g');
+/* Startrichtungen eines Startplatzes als einzelne Abflugkorridore */
+function launchesOf(s){
+  if (s.corr) return s.corr;
+  const spread = Math.max(...s.dirs.map(d=>angDiff(d,s.dirs[0])));
+  if (spread > 50) return s.dirs.map(d=>({dir:d, set:[d-20,d,d+20], name:dirName(d)}));
+  return [{dir:s.dirs[0], set:s.dirs, name:dirName(s.dirs[0])}];
+}
+function dest(lat, lon, brg, m){
+  const R=6371000, r=Math.PI/180, d=m/R, b=brg*r, a1=lat*r, o1=lon*r;
+  const a2=Math.asin(Math.sin(a1)*Math.cos(d)+Math.cos(a1)*Math.sin(d)*Math.cos(b));
+  const o2=o1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(a1),Math.cos(d)-Math.sin(a1)*Math.sin(a2));
+  return [a2/r, o2/r];
+}
+function corridorPts(s, l){
+  const len = l.len||1200, hw = l.hw||22, pts=[[s.lat,s.lon]];
+  for (let a=-hw; a<=hw; a+=hw/4) pts.push(dest(s.lat,s.lon,l.dir+a,len));
+  return pts;
+}
 
 /* ---------- Bewertung einer Stunde ---------- */
-function rateHour(s, w, h, foehn){
+function rateHour(s, w, h, foehn, dirs){
   if (s.lic==='B') return {st:'o', why:['B-Lizenz erforderlich']};
   const L = lim(), lv = levelFor(s.alt), H = w.hourly;
   const ws = H['wind_speed_'+lv][h], wd = H['wind_direction_'+lv][h];
   const g = H.wind_gusts_10m[h], h7 = H.wind_speed_700hPa[h], pr = H.precipitation[h], cl = H.cloud_cover_low[h];
   if (ws==null) return {st:'o', why:['keine Daten']};
   const why = []; let st = 'g';
-  const dd = Math.min(...s.dirs.map(d=>angDiff(d,wd)));
+  const dd = Math.min(...(dirs||s.dirs).map(d=>angDiff(d,wd)));
   let sd = 'g';
   if (ws >= 6){
     if (dd > 112.5){ sd='r'; why.push('Wind von hinten/Lee ('+dirName(wd)+')'); }
@@ -406,9 +456,9 @@ function hoursOfDay(d){
 }
 function dayKeys(){ return [...new Set(wx[0].hourly.time.map(x=>x.slice(0,10)))].slice(0,7); }
 
-function rateDay(s, i, d){
+function rateDay(s, i, d, dirs){
   const hs = hoursOfDay(d);
-  const rs = hs.map(h=>({h, ...rateHour(s, wx[i], h, foehnAt(h))}));
+  const rs = hs.map(h=>({h, ...rateHour(s, wx[i], h, foehnAt(h), dirs)}));
   if (s.lic==='B') return {st:'o', rs, best:null, why:['B-Lizenz erforderlich']};
   const ng = rs.filter(r=>r.st==='g').length, ny = rs.filter(r=>r.st!=='r'&&r.st!=='o').length;
   const st = ng>=2?'g':ny>=2?'y':'r';
@@ -424,10 +474,11 @@ const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{max
 const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
 const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Bild © Esri'});
 const overlays = {};
+const corrLayer = L.layerGroup().addTo(map);
 let layerCtl;
 function buildLayers(){
   if (layerCtl) map.removeControl(layerCtl);
-  Object.values(overlays).forEach(l=>map.removeLayer(l));
+  Object.entries(overlays).forEach(([k,l])=>{ if(k!=='Abflugkorridore') map.removeLayer(l); });
   for (const k in overlays) delete overlays[k];
   if (settings.aip){
     overlays['Lufträume (openAIP)'] = L.tileLayer('https://{s}.api.tiles.openaip.net/api/data/openaip/{z}/{x}/{y}.png?apiKey='+encodeURIComponent(settings.aip),
@@ -435,6 +486,7 @@ function buildLayers(){
     overlays['Lufträume (openAIP)'].addTo(map);
   }
   if (settings.cust){ overlays['Eigene Karte'] = L.tileLayer(settings.cust,{maxZoom:16,opacity:.85}); }
+  overlays['Abflugkorridore'] = corrLayer;
   layerCtl = L.control.layers({'Topografisch (OpenTopoMap)':topo,'Straßenkarte (OSM)':osm,'Satellit (Esri)':sat}, overlays, {collapsed:true}).addTo(map);
 }
 buildLayers();
@@ -445,7 +497,7 @@ function icon(s, st){
   const c = COL[st]||COL.o;
   const wedges = s.dirs.filter((d,i,a)=>a.length<4||i<5).map(d=>`<path d="M20 20 L${20+18*Math.sin((d-14)*Math.PI/180)} ${20-18*Math.cos((d-14)*Math.PI/180)} L${20+18*Math.sin((d+14)*Math.PI/180)} ${20-18*Math.cos((d+14)*Math.PI/180)} Z" fill="${c}" fill-opacity=".55"/>`).join('');
   const html = `<svg width="40" height="40" viewBox="0 0 40 40">${wedges}<circle cx="20" cy="20" r="8" fill="${c}" stroke="#0b1433" stroke-width="2.5"/>${s.ok?'':'<circle cx="20" cy="20" r="2.5" fill="#0b1433"/>'}</svg>`;
-  return L.divIcon({html, className:'mk', iconSize:[40,40], iconAnchor:[20,20], popupAnchor:[0,-12]});
+  return L.divIcon({html: st==='g' ? '<span class="pulse"></span>'+html : html, className:'mk'+(st==='g'?' fly':''), iconSize:[40,40], iconAnchor:[20,20], popupAnchor:[0,-12]});
 }
 const markers = {};
 let landLayer = L.layerGroup().addTo(map);
@@ -471,6 +523,7 @@ function popupHtml(s, i){
   return `<div class="pp"><h4>${esc(s.name)}</h4>
    <div class="meta">${esc(s.reg)} · ${s.alt} m · Start ${esc(dirsTxt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km Luftlinie · ${s.ok?'Quelle geprüft':'ungeprüft'}</div>
    ${day?`<div class="info"><b>${{g:'Passt',y:'Grenzwertig',r:'Nicht fliegen',o:'Ausgeschlossen'}[day.st]}</b> im gewählten Zeitfenster${day.best&&day.st!=='r'?' – beste Stunde '+wx[i].hourly.time[day.best.h].slice(11,16)+' Uhr':''}${day.why.length?' · '+esc(day.why.join(', ')):''}</div>`:''}
+   ${wx&&s.lic!=='B'?`<div class="meta" style="margin:4px 0">Startrichtungen &amp; Abflugkorridore:</div><div class="chips">${launchesOf(s).map(l=>{const r=rateDay(s,i,dayIdx,l.set);return `<span class="lc ${r.st}" title="${esc(r.why.join(', ')||'passt')}">${esc(l.name||dirName(l.dir))} ${Math.round(((l.dir%360)+360)%360)}°</span>`}).join('')}</div>`:''}
    ${s.warn?`<div class="warn">${esc(s.warn)}</div>`:''}
    ${s.win?`<div class="${s.win.skiBan||(wx&&liftNote(s,dayKeys()[dayIdx]))?'warn':'info'}"><b>Winterbetrieb:</b> ${wx&&liftNote(s,dayKeys()[dayIdx])?'<b>'+esc(liftNote(s,dayKeys()[dayIdx]))+'.</b> ':''}${esc(s.win.lift||'')} ${esc(s.win.ski||'')}</div>`:''}
    ${s.info?`<div class="info">${esc(s.info)}</div>`:''}
@@ -521,7 +574,7 @@ function renderDays(){
 
 function render(){
   Object.values(markers).forEach(m=>map.removeLayer(m));
-  landLayer.clearLayers();
+  landLayer.clearLayers(); corrLayer.clearLayers();
   for (const k in markers) delete markers[k];
   const rated = sites.map((s,i)=>({s,i,day: wx?rateDay(s,i,dayIdx):{st:'o',why:[],best:null}}));
   rated.forEach(({s,i,day})=>{
@@ -529,6 +582,13 @@ function render(){
     m.bindPopup(()=>popupHtml(s,i),{maxWidth:460});
     markers[s.id] = m;
     if (s.land) L.circleMarker([s.land[0],s.land[1]],{radius:4,color:'#4fc1c6',weight:2,fillOpacity:0}).addTo(landLayer).bindTooltip(s.land[2]);
+    if (s.lic!=='B') launchesOf(s).forEach(l=>{
+      const st = wx ? rateDay(s,i,dayIdx,l.set).st : 'o';
+      const pg = L.polygon(corridorPts(s,l),{color:COL[st],weight:1.5,fillColor:COL[st],fillOpacity:st==='g'?.32:.18,className:st==='g'?'corr-fly':''}).addTo(corrLayer);
+      pg.bindTooltip(esc(s.name)+' · Abflug '+esc(l.name||dirName(l.dir))+' · '+{g:'passt',y:'grenzwertig',r:'nicht fliegen',o:'ohne Daten'}[st],{sticky:true});
+      pg.on('click',()=>openSite(s.id));
+      if (s.land && l.len>=1400) L.polyline([dest(s.lat,s.lon,l.dir,l.len||1200),[s.land[0],s.land[1]]],{color:COL[st],weight:1.5,dashArray:'4 6',opacity:.8}).addTo(corrLayer);
+    });
   });
   if (!wx){ $('list').innerHTML=''; return; }
   renderDays();
@@ -555,8 +615,9 @@ function render(){
     const bt = day.best && day.st!=='r' ? 'ab '+wx[i].hourly.time[day.best.h].slice(11,16) : '';
     const sub = day.st==='o' ? 'B-Lizenz erforderlich' : day.why.length ? day.why.join(' · ') : 'Wind, Richtung und Föhn im Rahmen';
     const ln = liftNote(s, dayKeys()[dayIdx]);
+    const chips = s.lic==='B' ? '' : launchesOf(s).map(l=>`<span class="lc ${rateDay(s,i,dayIdx,l.set).st}">${esc(l.name||dirName(l.dir))}</span>`).join('');
     const wtag = ln ? `<span class="tag w">${esc(ln)}</span>` : s.win&&s.win.skiBan ? `<span class="tag w">${esc(s.win.skiTag||'Kein Start bei Skibetrieb')}</span>` : '';
-    return `<button class="site" data-id="${esc(s.id)}"><span class="dot ${day.st}"></span><b>${esc(s.name)}</b><em>${esc(bt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</em><small>${esc(s.reg)} · ${s.alt} m · Start ${esc(s.dirs.map(dirName).filter((v,k,a)=>a.indexOf(v)===k).join('/'))}${s.ok?'':' · ungeprüft'} — ${esc(sub)}${wtag}</small></button>`;
+    return `<button class="site${day.st==='g'?' flysite':''}" data-id="${esc(s.id)}"><span class="dot ${day.st}${day.st==='g'?' blink':''}"></span><b>${esc(s.name)}</b><em>${esc(bt)} · ${km(HOME.lat,HOME.lon,s.lat,s.lon)} km</em><small>${esc(s.reg)} · ${s.alt} m · Start ${esc(s.dirs.map(dirName).filter((v,k,a)=>a.indexOf(v)===k).join('/'))}${s.ok?'':' · ungeprüft'} — ${esc(sub)}${wtag}</small>${chips?`<span class="chips">${chips}</span>`:''}</button>`;
   };
   rated.sort((a,b)=>RANK[a.day.st]-RANK[b.day.st] || km(HOME.lat,HOME.lon,a.s.lat,a.s.lon)-km(HOME.lat,HOME.lon,b.s.lat,b.s.lon));
   $('list').innerHTML = BANDS.map(b=>{
