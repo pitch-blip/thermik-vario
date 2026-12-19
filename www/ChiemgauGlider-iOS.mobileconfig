@@ -7,11 +7,11 @@
     <dict>
       <key>PayloadType</key><string>com.apple.webClip.managed</string>
       <key>PayloadVersion</key><integer>1</integer>
-      <key>PayloadIdentifier</key><string>de.flugcheck.chiemgau.webclip</string>
+      <key>PayloadIdentifier</key><string>de.chiemgauglider.app.webclip</string>
       <key>PayloadUUID</key><string>36588D1D-5ECF-47F2-81BA-42BC5BD83A66</string>
-      <key>PayloadDisplayName</key><string>Flugcheck Chiemgau</string>
-      <key>Label</key><string>Flugcheck</string>
-      <key>URL</key><string>https://pitch-blip.github.io/thermik-vario/flugcheck/</string>
+      <key>PayloadDisplayName</key><string>ChiemgauGlider</string>
+      <key>Label</key><string>ChiemgauGlider</string>
+      <key>URL</key><string>https://pitch-blip.github.io/thermik-vario/www/</string>
       <key>FullScreen</key><true/>
       <key>IsRemovable</key><true/>
       <key>Precomposed</key><true/>
@@ -20,11 +20,11 @@
   </array>
   <key>PayloadType</key><string>Configuration</string>
   <key>PayloadVersion</key><integer>1</integer>
-  <key>PayloadIdentifier</key><string>de.flugcheck.chiemgau</string>
+  <key>PayloadIdentifier</key><string>de.chiemgauglider.app</string>
   <key>PayloadUUID</key><string>9B79FC7D-75D3-4C45-A721-89EDFCE0092E</string>
-  <key>PayloadDisplayName</key><string>Flugcheck Chiemgau (App-Symbol)</string>
-  <key>PayloadDescription</key><string>Legt das Symbol der Web-App Flugcheck Chiemgau auf den Home-Bildschirm. Keine weiteren Einstellungen.</string>
-  <key>PayloadOrganization</key><string>Flugcheck Chiemgau</string>
+  <key>PayloadDisplayName</key><string>ChiemgauGlider (App-Symbol)</string>
+  <key>PayloadDescription</key><string>Legt das Symbol der Web-App ChiemgauGlider auf den Home-Bildschirm. Keine weiteren Einstellungen.</string>
+  <key>PayloadOrganization</key><string>ChiemgauGlider</string>
   <key>PayloadRemovalDisallowed</key><false/>
 </dict>
 </plist>

@@ -1,6 +1,6 @@
 {
   "appId": "de.thermikvario.app",
-  "appName": "Thermik Vario",
+  "appName": "ChiemgauGlider",
   "webDir": "www",
   "android": { "allowMixedContent": false }
 }

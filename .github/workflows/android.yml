@@ -1,4 +1,4 @@
-name: Android-APK bauen
+name: ChiemgauGlider Android-APK bauen
 
 on:
   push:
@@ -38,12 +38,12 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: APK umbenennen
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk thermik-vario.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk chiemgauglider.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: thermik-vario-apk
-          path: thermik-vario.apk
+          name: chiemgauglider-apk
+          path: chiemgauglider.apk
 
       - name: Als Release veröffentlichen
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -51,7 +51,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="build-${{ github.run_number }}"
-          gh release create "$TAG" thermik-vario.apk \
-            --title "Thermik Vario Build ${{ github.run_number }}" \
+          gh release create "$TAG" chiemgauglider.apk \
+            --title "ChiemgauGlider Build ${{ github.run_number }}" \
             --notes "APK zum Installieren auf Android. Commit ${GITHUB_SHA::7}." \
             --latest

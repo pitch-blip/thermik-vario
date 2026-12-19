@@ -1,13 +1,21 @@
 {
-  "name": "Thermik Vario",
-  "short_name": "Vario",
-  "description": "Variometer für den Gleitschirmflug: Vario-Ton, Höhe, Speed, Thermikassistent, IGC-Aufzeichnung.",
-  "start_url": "./",
+  "name": "ChiemgauGlider",
+  "short_name": "ChiemgauGlider",
+  "description": "Gleitschirm-App: Flugcheck (Startplätze, Wind, Föhn) und Vario (Steigen, Thermikassistent, IGC).",
+  "lang": "de",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
-  "lang": "de",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "orientation": "any",
+  "background_color": "#0b1433",
+  "theme_color": "#0b1433",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Flugcheck", "url": "./flugcheck.html", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "Vario", "url": "./vario.html", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
 }

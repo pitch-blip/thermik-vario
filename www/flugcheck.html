@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Flugcheck Chiemgau</title>
+<title>Flugcheck · ChiemgauGlider</title>
 <meta name="theme-color" content="#0b1433">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-title" content="Flugcheck">
+<meta name="apple-mobile-web-app-title" content="ChiemgauGlider">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,6 +28,8 @@ button,select,input{font:inherit;color:inherit}
 
 <style>
 header{padding-top:max(10px,env(safe-area-inset-top))!important;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--navy)}
+.home{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700;background:var(--navy2)}
+.home:hover{border-color:var(--mute)}
 header h1{font:800 22px/1.05 "Red Hat Display",sans-serif;margin:0;letter-spacing:-.01em}
 header h1 small{display:block;font:500 12px "Red Hat Text";color:var(--mute);letter-spacing:0}
 #days{display:flex;gap:6px;overflow-x:auto;flex:1 1 360px;padding-bottom:2px}
@@ -43,7 +45,8 @@ header h1 small{display:block;font:500 12px "Red Hat Text";color:var(--mute);let
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 <header>
-  <h1>Flugcheck Chiemgau<small>Startplätze, Wind &amp; Föhn auf einen Blick</small></h1>
+  <a class="home" href="index.html" aria-label="Zum ChiemgauGlider-Hauptmenü"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Menü</span></a>
+  <h1>Flugcheck<small>ChiemgauGlider · Startplätze, Wind &amp; Föhn</small></h1>
   <div id="days" role="group" aria-label="Tag wählen"></div>
   <div class="ctl">
     <select id="win" aria-label="Zeitfenster">
@@ -667,7 +670,7 @@ load();
  if (ios && !standalone && location.protocol==='https:') b.hidden=false;
  b.addEventListener('click', async ()=>{
    if (ev){ ev.prompt(); await ev.userChoice; ev=null; b.hidden=true; return; }
-   const d=document.createElement('dialog'); d.innerHTML='<form class="dlg" method="dialog"><h2>Auf dem iPhone/iPad installieren</h2><ol style="line-height:1.7;padding-left:20px"><li>Diese Seite in <b>Safari</b> öffnen.</li><li>Unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil nach oben).</li><li><b>„Zum Home-Bildschirm“</b> wählen und <b>Hinzufügen</b> tippen.</li></ol><p class="hint">Danach startet Flugcheck wie eine App mit eigenem Symbol und ohne Browserleiste.</p><p class="hint">Alternativ: <a href="Flugcheck-iOS.mobileconfig">Installationsprofil laden</a>, dann in den Einstellungen unter „Profil geladen“ installieren.</p><div class="row"><button class="btn pri">Verstanden</button></div></form>';
+   const d=document.createElement('dialog'); d.innerHTML='<form class="dlg" method="dialog"><h2>Auf dem iPhone/iPad installieren</h2><ol style="line-height:1.7;padding-left:20px"><li>Diese Seite in <b>Safari</b> öffnen.</li><li>Unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil nach oben).</li><li><b>„Zum Home-Bildschirm“</b> wählen und <b>Hinzufügen</b> tippen.</li></ol><p class="hint">Danach startet ChiemgauGlider wie eine App mit eigenem Symbol und ohne Browserleiste.</p><p class="hint">Alternativ: <a href="ChiemgauGlider-iOS.mobileconfig">Installationsprofil laden</a>, dann in den Einstellungen unter „Profil geladen“ installieren.</p><div class="row"><button class="btn pri">Verstanden</button></div></form>';
    document.body.appendChild(d); d.showModal(); d.addEventListener('close',()=>d.remove());
  });
  addEventListener('appinstalled', ()=>{ b.hidden=true; });

@@ -1,26 +1,24 @@
-# Thermik Vario
+# ChiemgauGlider
 
-Variometer-App für den Gleitschirmflug. Android-App (Capacitor) mit eingebautem Handy-Barometer,
-Oberfläche im Stil der Naviter-Geräte (Nimo, SeeYou Navigator).
+Gleitschirm-App mit zwei gleichwertigen Bereichen, erreichbar über das Startmenü:
+
+- **Flugcheck**: Karte der Startplätze im Chiemgau und Umgebung (DE/AT), Windprognose auf Starthöhe und als Profil 1000–3000 m (Open-Meteo), Föhn-Indikator (Druckdifferenz Bozen–Innsbruck–München), Ampel je Startplatz und Hinweise zum Winterbetrieb.
+- **Vario**: Variometer mit Handy-Barometer, Vario-Ton, Thermikassistent und IGC-Aufzeichnung (vorher eigenständig als „Thermik Vario“).
 
 ## Installieren
-1. Unter **Releases** die neueste `thermik-vario.apk` auf dem Handy herunterladen.
-2. Öffnen und die Installation aus dieser Quelle erlauben.
-3. Beim ersten Start „GPS starten“ tippen und den Standort erlauben.
-
-## Funktionen
-- Steigen aus dem **eingebauten Barometer** (25 Werte/s, Kalman-Filter mit Beschleunigungssensor)
-- Ohne Barometer: GPS-Höhe plus Beschleunigungssensor (träger)
-- Vario-Ton (Steigen piept, Sinkalarm), Variobalken, Ø 30 s
-- Höhe (einmalig an GPS angeglichen), Höhe über Start, Speed, Kurs, Gleitzahl, Wind aus dem Kreisflug
-- Thermikassistent mit Spur und geschätztem Kern
-- Automatische Start-/Landeerkennung, IGC-Datei speichern (Downloads/ThermikVario) oder teilen
-- Bildschirm bleibt an, Simulation zum Ausprobieren am Boden
+- **Android (APK):** Unter **Releases** die neueste `chiemgauglider.apk` herunterladen, öffnen und die Installation aus dieser Quelle erlauben. Nur die APK nutzt das eingebaute Barometer.
+- **Web-App (Windows, Android, iPhone):** https://pitch-blip.github.io/thermik-vario/ öffnen (GitHub Pages muss aktiviert sein).
+  - Chrome/Edge: „App installieren“.
+  - iPhone/iPad: Safari → Teilen → „Zum Home-Bildschirm“ oder `www/ChiemgauGlider-iOS.mobileconfig` öffnen und unter Einstellungen → „Profil geladen“ installieren.
 
 ## Aufbau
-- `www/index.html` – die komplette App-Oberfläche und Logik (auch als Web-App nutzbar)
+- `www/index.html` – Startmenü ChiemgauGlider
+- `www/flugcheck.html` – Flugcheck (Karte, Wetter, Startplätze)
+- `www/vario.html` – Vario (Oberfläche und Logik)
+- `www/manifest.webmanifest`, `www/sw.js`, `www/icon-*.png` – installierbare Web-App
 - `android/app/src/main/java/de/thermikvario/app/BarometerPlugin.java` – liest den Drucksensor, speichert/teilt IGC
 - `.github/workflows/android.yml` – baut bei jedem Push auf `main` die APK und legt ein Release an
+- `index.html` (Wurzel) – leitet auf `www/` weiter
 
 ## Lokal bauen
 ```
@@ -30,12 +28,7 @@ cd android && ./gradlew assembleDebug
 ```
 
 ## Grenzen
-- Kein Ersatz für ein zugelassenes Fluginstrument. Keine Lufträume, keine Wegpunkte, kein Live-Tracking.
-- Bei gesperrtem Bildschirm pausiert die App; deshalb bleibt der Bildschirm an.
-- Bluetooth-Vario-Sensoren gehen nur in der Web-Version (Chrome), nicht in der App.
-
-## Flugcheck Chiemgau (Web-App)
-Im Ordner `flugcheck/` liegt eine zweite, eigenständige Web-App: Karte der Gleitschirm-Startplätze im Chiemgau und Umgebung mit Windprognose (Open-Meteo), Höhenprofil 1000–3000 m, Föhn-Indikator und Hinweisen zum Winterbetrieb.
-Aufruf: https://pitch-blip.github.io/thermik-vario/flugcheck/ (GitHub Pages muss aktiviert sein).
-Installieren: Chrome/Edge → „App installieren“; iPhone → Safari → Teilen → „Zum Home-Bildschirm“ oder `flugcheck/Flugcheck-iOS.mobileconfig` öffnen.
-Hinweis: Die Ampel ist eine Modellprognose und ersetzt nicht die Beurteilung am Startplatz.
+- Kein Ersatz für ein zugelassenes Fluginstrument oder die Beurteilung am Startplatz. Die Flugcheck-Ampel ist eine Modellprognose.
+- Startplätze mit „ungeprüft“ haben recherchierte, nicht amtlich bestätigte Daten – vor dem ersten Flug im DHV-Geländeverzeichnis prüfen.
+- Bei gesperrtem Bildschirm pausiert das Vario; deshalb bleibt der Bildschirm an.
+- Bluetooth-Vario-Sensoren gehen nur in der Web-Version (Chrome), nicht in der APK.
