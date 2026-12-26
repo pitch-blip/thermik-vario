@@ -1525,26 +1525,36 @@ function renderMain(){
 }
 
 /* ---------- Wetter laden (Open-Meteo, kostenlos, ohne Schlüssel) ---------- */
-async function load(){
+/* Prognose auf dem Gerät zwischenspeichern: Ein Abruf für alle Startplätze zählt bei Open-Meteo rund 400-fach, erlaubt sind 600 pro Minute.
+   Deshalb 20 Minuten wiederverwenden („Aktualisieren“: 1 Minute); ICON-D2 rechnet ohnehin nur alle 3 Stunden neu. */
+const WXC = 'https://wx.cache/last';
+async function wxRead(key){ try{ const r=await (await caches.open('wx-v1')).match(WXC); if (!r) return null; const j=await r.json(); return j.key===key && new Date(j.t).toDateString()===new Date().toDateString() ? j : null; }catch(e){ return null; } }
+async function wxWrite(o){ try{ await (await caches.open('wx-v1')).put(WXC, new Response(JSON.stringify(o))); }catch(e){} }
+async function load(force){
   $('status').textContent = 'Lade Wetterdaten …';
   const pts = sites.concat(REF.map(r=>({lat:r.lat,lon:r.lon,alt:null})));
+  const key = curModel().id+'|'+HOURLY.length+'|'+pts.map(p=>p.lat.toFixed(3)+','+p.lon.toFixed(3)).join(';'), old = await wxRead(key);
+  const use = (data, t, note) => {
+    wx = data.slice(0, sites.length); refWx = data.slice(sites.length); NB = {}; loadStamp = t;
+    $('status').textContent = (note||'Prognose geladen ')+new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr · Open-Meteo · '+curModel().name;
+    if (dayIdx >= dayKeys().length) dayIdx = 0;
+    render();
+  };
+  if (old && Date.now()-old.t < (force===true ? 60e3 : 20*60e3)) return use(old.data, old.t);
   /* in Paketen zu je 45 Orten laden – kleinere Antworten, schneller am Handy */
   const chunks = []; for (let k=0;k<pts.length;k+=45) chunks.push(pts.slice(k,k+45));
   const get = async ch => { const q = new URLSearchParams({
       latitude: ch.map(p=>p.lat.toFixed(4)).join(','), longitude: ch.map(p=>p.lon.toFixed(4)).join(','),
       hourly: HOURLY.join(','), timezone:'Europe/Berlin', forecast_days:'5', wind_speed_unit:'kmh', models: curModel().id });
     const r = await fetch('https://api.open-meteo.com/v1/forecast?'+q);
-    if (!r.ok) throw new Error('HTTP '+r.status);
+    if (!r.ok) throw new Error(r.status===429 ? 'zu viele Abrufe kurz hintereinander – in einer Minute erneut versuchen' : 'HTTP '+r.status);
     const d = await r.json(); return Array.isArray(d) ? d : [d]; };
   try{
     let data = (await Promise.all(chunks.map(get))).flat();
     if (data.length !== pts.length) throw new Error('unvollständige Antwort');
-    wx = data.slice(0, sites.length); refWx = data.slice(sites.length); NB = {}; loadStamp = Date.now();
-    const now = new Date();
-    $('status').textContent = 'Prognose geladen '+now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr · Open-Meteo · '+curModel().name;
-    if (dayIdx >= dayKeys().length) dayIdx = 0;
-    render();
+    const now = Date.now(); use(data, now); wxWrite({key, t:now, data});
   }catch(e){
+    if (old) return use(old.data, old.t, 'Aktualisierung nicht möglich ('+e.message+'). Prognose von ');
     $('status').textContent = 'Wetterdaten konnten nicht geladen werden ('+e.message+'). Internetverbindung prüfen und „Aktualisieren“ drücken.';
     render();
   }
@@ -1580,7 +1590,7 @@ $('locBtn').addEventListener('click', ()=>locate(true));
 { const p = LS.get('origin', null); if (p && Date.now()-p.t < 12*3600*1000) setOrigin(p); }
 locate(false);
 $('prof').addEventListener('change', ()=>{LS.set('prof',$('prof').value); render();});
-$('reload').addEventListener('click', load);
+$('reload').addEventListener('click', ()=>load(true));
 $('win').value = LS.get('win','11-15'); $('prof').value = LS.get('prof','ein');
 
 const dlg = $('set');
