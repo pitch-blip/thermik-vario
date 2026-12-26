@@ -37,7 +37,7 @@ print('3 Startmenü:',p.js("document.getElementById('ver').textContent"),'|',p.j
 click=lambda t: p.js(f"(()=>{{const b=[...document.querySelectorAll('#upd button')].find(b=>b.textContent=={json.dumps(t)});if(!b)return 'fehlt';b.click();return 'ok'}})()")
 print('4 Aktualisieren:',click('Aktualisieren')); time.sleep(2); print('  ',p.js("document.getElementById('upd').innerText")); shot('freigabe-hinweis')
 print('5 Weiter:',click('Weiter')); time.sleep(4); shot('android-freigabe')
-print('  Schalter:',tap(r'class="android.widget.Switch"')); time.sleep(2); shot('freigabe-an'); sh('input keyevent 4'); time.sleep(1)
+print('  Schalter:',tap(r'text="Allow from this source"')); time.sleep(2); shot('freigabe-an'); sh('input keyevent 4'); time.sleep(1)
 for _ in range(20):
     x=ui()
     if 'packageinstaller' in x: break
