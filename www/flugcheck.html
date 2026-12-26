@@ -218,6 +218,7 @@ dialog::backdrop{background:rgba(3,6,20,.6)}
 .hint a{color:var(--acc)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--navy);color:var(--ink);border:1px solid var(--line)}
 .leaflet-popup-content{margin:12px 14px;font:14px/1.4 "Red Hat Text",sans-serif;width:min(420px,78vw)!important}
+.leaflet-popup.leepop .leaflet-popup-content{width:240px!important}
 .leaflet-container a.leaflet-popup-close-button{color:var(--mute)}
 .pp h4{font:800 18px/1.1 "Red Hat Display";margin:0 0 2px}
 .pp .meta{color:var(--mute);font-size:13px;margin-bottom:8px}
@@ -1167,7 +1168,7 @@ async function leeInfo(ll){
   const z=12, n=256*2**z, x=(ll.lng+180)/360*n, y=(1-Math.asinh(Math.tan(ll.lat*Math.PI/180))/Math.PI)/2*n, res=mPerPx(z,ll.lat), p=Math.ceil(LEE_D/res)+4, x0=Math.floor(x)-p, y0=Math.floor(y)-p;
   let dem; try{ dem=await demMosaic(z,x0,y0,x0+2*p+1,y0+2*p+1); }catch(e){ return; }
   const r=leeCell(dem,x-x0,y-y0,w.ux,w.uy,leeSteps(res),res), core=r>=LEE_CORE; if (r*leeK(w.ws)<1) return;
-  L.popup({maxWidth:250}).setLatLng(ll).setContent(`<div class="pp"><h4 style="color:${core?'#ff7fd0':'#ffb3e2'}">${core?'Lee-Kernzone':'Lee-Auslauf'}</h4><div class="meta">Der Kamm liegt ${Math.round(LR.h/10)*10} m höher und ${(LR.d/1000).toFixed(1).replace('.',',')} km gegen den Wind.<br>Wind auf Kammhöhe: ${Math.round(w.ws)} km/h aus ${dir16(w.wd)} (${esc($('win').value)} Uhr).</div><div class="info">${core?'Näher als 3 Kammhöhen: Abwind und Rotor möglich.':'Turbulenz kann nach der DHV-Faustformel bei diesem Wind bis '+(LR.h*leeK(w.ws)/1000).toFixed(1).replace('.',',')+' km hinter den Kamm reichen.'} Schätzung aus Modellwind und Gelände.</div></div>`).openOn(map);
+  L.popup({className:'leepop',maxWidth:270,autoPanPaddingTopLeft:[56,12],autoPanPaddingBottomRight:[12,12]}).setLatLng(ll).setContent(`<div class="pp"><h4 style="color:${core?'#ff7fd0':'#ffb3e2'}">${core?'Lee-Kernzone':'Lee-Auslauf'}</h4><div class="meta">Gegen den Wind steht in ${(LR.d/1000).toFixed(1).replace('.',',')} km Entfernung ein Kamm, der ${Math.round(LR.h/10)*10} m höher ist.<br>Wind auf Kammhöhe: ${Math.round(w.ws)} km/h aus ${dir16(w.wd)} (${esc($('win').value)} Uhr).</div><div class="info">${core?'Näher als 3 Kammhöhen: Abwind und Rotor möglich.':'Turbulenz kann nach der DHV-Faustformel bei diesem Wind bis '+(LR.h*leeK(w.ws)/1000).toFixed(1).replace('.',',')+' km hinter den Kamm reichen.'} Schätzung aus Modellwind und Gelände.</div></div>`).openOn(map);
 }
 function drawHazards(s){
   (s.haz||[]).forEach(h=>{
