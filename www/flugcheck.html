@@ -933,7 +933,7 @@ const LAYERS = [
   {k:'land',  l:landLyr,    n:'Landeplätze', c:LANDC},
   {k:'volt',  l:voltLayer,  n:'Landevolte am Landeplatz', c:'#4fc1c6'},
   {k:'therm', l:thermLayer, n:'Erwartete Thermik', c:THERM},
-  {k:'lee',   l:leeLayer,   n:'Leegebiete / Gefahrenzonen', c:'repeating-linear-gradient(45deg,'+LEE+' 0 3px,#0b1433 3px 5px)'},
+  {k:'lee',   l:leeLayer,   n:'Leegebiete', c:'linear-gradient(90deg,#b01078 50%,#ff9bd8 50%)'},
   {k:'pack',  l:packLayer,  n:'Abbauplatz', c:PACKC},
   {k:'radar', l:radarLayer, n:'Regenradar (aktuell)', c:'#3d8bff'}];
 let lay = Object.assign({corr:true, land:true, volt:true, therm:true, lee:true, pack:true, radar:false}, LS.get('lay',{}));
@@ -959,7 +959,7 @@ const LyrCtl = L.Control.extend({options:{position:'topright'}, onAdd(){
   const d = L.DomUtil.create('details','lyr');
   if (!matchMedia('(max-width: 820px)').matches) d.open = true;
   d.innerHTML = '<summary>Ebenen</summary>'+LAYERS.map(o=>`<label><input type="checkbox" data-lay="${o.k}" ${lay[o.k]?'checked':''}><i style="background:${o.c}"></i>${o.n}<em data-cnt="${o.k}"></em></label>`).join('')+
-    '<small>In der Übersicht sind Marker verkleinert, Höhenangaben erscheinen ab näherem Zoom. Volte, Thermik und Lee sind Schätzungen aus dem Wettermodell des gewählten Tages – maßgeblich sind Landeplatztafel, Windsack und Geländeeinweisung.</small>';
+    '<small><b style="color:#eef1fb">Lee:</b> dunkel = Kernzone direkt hinter steilen Kämmen, hell = Auslauf je nach Windstärke. Fläche antippen zeigt Kammhöhe und Wind.</small><small>In der Übersicht sind Marker verkleinert, Höhenangaben erscheinen ab näherem Zoom. Volte, Thermik und Lee sind Schätzungen aus dem Wettermodell des gewählten Tages – maßgeblich sind Landeplatztafel, Windsack und Geländeeinweisung.</small>';
   L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
   d.addEventListener('change', e=>{ const k=e.target.dataset.lay; if(!k) return; lay[k]=e.target.checked; LS.set('lay',lay); applyLayers(); });
   return d; }});
@@ -1022,16 +1022,151 @@ function drawVolte(ld, i){
   L.circleMarker(P,{radius:6,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).addTo(g)
     .bindTooltip('<b>'+esc(s.land[2])+'</b><br>'+esc(txt)+'<br><span style="color:#9aa6cf">Schema Linksvolte – Seite laut Landeplatztafel</span>',{className:'volt'});
 }
-function drawLee(s, i){
-  if (!wx || s.lic==='B') return;
-  const w = avgWind(wx[i].hourly, levelFor(s.alt), hoursOfDay(dayIdx));
-  if (!w || w.ws < 8) return;
-  const brg = w.wd + 180, len = Math.max(1000, Math.min(4000, w.ws*120)), hw = 32;
-  const pts = [dest(s.lat,s.lon,w.wd,150)];
-  for (let a=-hw; a<=hw; a+=8) pts.push(dest(s.lat,s.lon,brg+a,len));
-  const col = w.ws>=20 ? LEE2 : LEE;
-  L.polygon(pts,{color:col,weight:2.5,dashArray:'6 4',fillColor:col,fillOpacity:w.ws>=20?.38:.26}).addTo(leeLayer)
-    .bindTooltip('<b>Leegebiet '+esc(s.name.split(' ')[0])+'</b><br>Wind '+Math.round(w.ws)+' km/h aus '+dir16(w.wd)+' auf '+s.alt+' m – Rotor/Abwind möglich<br><span style="color:#9aa6cf">Schätzung aus Modellwind</span>',{className:'volt',sticky:true});
+/* ===== LEE-START ===== */
+/* Leegebiete als Flächen aus Gelände + Modellwind.
+   Verfahren: „maximum upwind slope“ (Winstral & Marks 2002) – vom Geländepunkt aus wird gegen den Wind nach dem Kamm gesucht, der ihn abschattet.
+   Reichweite nach DHV-Magazin 190 (2015):  Kernzone = 3 × Höhe des Kamms, Auslauf = Höhe × Windgeschwindigkeit in mph (Formel nach D. Pagen).
+   Sanfte Rücken ohne steile Kante erzeugen dort kein Lee – deshalb zählt nur ein Kamm, hinter dem das Gelände steil abfällt. */
+const LEE_V = 8, LEE_D = 5000, LEE_H = 50, LEE_CORE = 1/3, LEE_EDGE = 0.3, LEE_FAN = [-15,0,15].map(a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)]);
+const leeK = ws => ws/1.609;                                   /* km/h → mph = Reichweite in Kammhöhen */
+const smooth01 = (x,a,b) => { const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+function leeSteps(res){ const o=[]; let s=1.5; const max=LEE_D/res; while(s<=max){ o.push(s); s+=Math.max(1,s*0.045); } return o; }
+/* dem: {a:Int16Array (1/8 m), w, h}; (cx,cy) Punkt in Pixeln; (ux,uy) Einheitsvektor gegen den Wind (y nach unten); res = Meter je Pixel */
+const LR = {r:0,h:0,d:0};
+function leeRay(dem, cx, cy, ux, uy, steps, res){
+  const a=dem.a, w=dem.w, H=dem.h, z0=a[(cy|0)*w+(cx|0)], r8=res*8, q=Math.max(2,250/res), minH=LEE_H*8;
+  let best=0, bh=0, bd=0;
+  for (let k=0;k<steps.length;k++){
+    const s=steps[k], x=(cx+ux*s)|0, y=(cy+uy*s)|0;
+    if (x<0||y<0||x>=w||y>=H) break;
+    const z=a[y*w+x], dz=z-z0; if (dz<minH) continue;
+    const r=dz/(s*r8); if (r<=best) continue;
+    if (r<LEE_CORE){                                            /* flacher Winkel: nur wenn der Kamm nach Lee steil abbricht */
+      const x2=(x+.5-ux*q)|0, y2=(y+.5-uy*q)|0; if (x2<0||y2<0||x2>=w||y2>=H) continue;
+      if (z-a[y2*w+x2] < LEE_EDGE*q*r8) continue;
+    }
+    best=r; bh=dz/8; bd=s*res;
+  }
+  LR.r=best; LR.h=bh; LR.d=bd; return best;
+}
+/* Mittel über einen Fächer von ±15° um die Windrichtung */
+function leeCell(dem, cx, cy, ux, uy, steps, res){
+  let sum=0, m=0, h=0, d=0;
+  for (const [c,s] of LEE_FAN){ const r=leeRay(dem,cx,cy,ux*c-uy*s,ux*s+uy*c,steps,res); sum+=r; if (r>m){ m=r; h=LR.h; d=LR.d; } }
+  LR.r=sum/3; LR.h=h; LR.d=d; return LR.r;
+}
+/* Ergebnis: Float32Array n×n×2 (Auslauf 0..1, Kernzone 0..1). wind(i,j) → [ux,uy,km/h,Gewicht] */
+function leeRaster(dem, x0, y0, step, n, res, wind){
+  const steps=leeSteps(res), m=n+2, A=new Float32Array(m*m), B=new Float32Array(m*m);
+  for (let j=0;j<m;j++) for (let i=0;i<m;i++){
+    const w=wind(i-1,j-1); if (!w || w[3]<=0 || w[2]<LEE_V) continue;
+    const r=leeCell(dem, x0+(i-.5)*step, y0+(j-.5)*step, w[0], w[1], steps, res), f=w[3]*smooth01(w[2],LEE_V,LEE_V+2);
+    A[j*m+i]=f*smooth01(r*leeK(w[2]),.9,1.1); B[j*m+i]=f*smooth01(r,LEE_CORE*.9,LEE_CORE*1.1);
+  }
+  const out=new Float32Array(n*n*2), K=[1,2,1,2,4,2,1,2,1];
+  for (let j=0;j<n;j++) for (let i=0;i<n;i++){ let p=0,q=0,k=0;
+    for (let y=j;y<j+3;y++) for (let x=i;x<i+3;x++,k++){ p+=K[k]*A[y*m+x]; q+=K[k]*B[y*m+x]; }
+    out[(j*n+i)*2]=p/16; out[(j*n+i)*2+1]=q/16; }
+  return out;
+}
+/* ===== LEE-ENDE ===== */
+/* Höhenmodell: Terrain Tiles (Mapzen/AWS Open Data, Format „Terrarium“), auf dem Gerät zwischengespeichert */
+const demMem = new Map(); let demErr = 0, demOk = 0;
+async function demBlob(url){
+  let c=null; try{ c=await caches.open('dem-v1'); const hit=await c.match(url); if (hit) return await hit.blob(); }catch(e){ c=null; }
+  const r=await fetch(url); if (!r.ok) throw new Error('HTTP '+r.status);
+  if (c) c.put(url, r.clone()).catch(()=>{});
+  return r.blob();
+}
+function demTile(z,x,y){
+  const key=z+'/'+x+'/'+y; let p=demMem.get(key);
+  if (p){ demMem.delete(key); demMem.set(key,p); return p; }
+  p=(async()=>{
+    const blob=await demBlob('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+key+'.png');
+    let bm; try{ bm=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none'}); }catch(e){ bm=await createImageBitmap(blob); }
+    const cv=document.createElement('canvas'); cv.width=cv.height=256; const g=cv.getContext('2d',{willReadFrequently:true}); g.drawImage(bm,0,0);
+    const d=g.getImageData(0,0,256,256).data, a=new Int16Array(65536);
+    for (let i=0,k=0;i<65536;i++,k+=4) a[i]=Math.round((d[k]*256+d[k+1]+d[k+2]/256-32768)*8);
+    demOk++; return a;
+  })();
+  p.catch(()=>{ demErr++; demMem.delete(key); });
+  demMem.set(key,p); if (demMem.size>120) demMem.delete(demMem.keys().next().value);
+  return p;
+}
+async function demMosaic(z, x0, y0, x1, y1){
+  const w=x1-x0, h=y1-y0, a=new Int16Array(w*h), jobs=[];
+  for (let ty=y0>>8;ty<=(y1-1)>>8;ty++) for (let tx=x0>>8;tx<=(x1-1)>>8;tx++) jobs.push(demTile(z,tx,ty).then(t=>{
+    const ox=tx*256, oy=ty*256, xa=Math.max(x0,ox), xb=Math.min(x1,ox+256);
+    for (let y=Math.max(y0,oy);y<Math.min(y1,oy+256);y++) a.set(t.subarray((y-oy)*256+xa-ox,(y-oy)*256+xb-ox),(y-y0)*w+xa-x0);
+  }));
+  await Promise.all(jobs); return {a,w,h};
+}
+/* Windfeld: Modellwind an den Startplätzen auf Kammhöhe (mind. 1500 m), dazwischen nach Entfernung gewichtet */
+let leeSrc = [], leeWx = null, leeKey = '', leeGen = 0;
+function leeSources(){
+  if (!wx) return [];
+  const hs=hoursOfDay(dayIdx), out=[];
+  sites.forEach((s,i)=>{ if (!wx[i]) return; const w=avgWind(wx[i].hourly, levelFor(Math.max(1500,s.alt)), hs); if (!w) return;
+    out.push({y:s.lat*111.2, x:s.lon*111.2*Math.cos(47.7*Math.PI/180), ws:w.ws, u:Math.sin(w.wd*Math.PI/180), v:Math.cos(w.wd*Math.PI/180)}); });
+  return out;
+}
+function leeWind(lat, lon){
+  const y=lat*111.2, x=lon*111.2*Math.cos(47.7*Math.PI/180); let S=0,W=0,U=0,V=0,near=1e9;
+  for (const p of leeSrc){ const d2=(p.x-x)**2+(p.y-y)**2, g=1/(d2+16)**1.5; S+=g; W+=g*p.ws; U+=g*p.u; V+=g*p.v; if (d2<near) near=d2; }
+  if (!S) return null; const l=Math.hypot(U,V)||1;
+  return {ux:U/l, uy:-V/l, ws:W/S, wd:(Math.atan2(U,V)*180/Math.PI+360)%360, f:Math.max(0,Math.min(1,(30-Math.sqrt(near))/8))};
+}
+const px2ll = (z,x,y) => { const n=256*2**z; return [Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI, x/n*360-180]; };
+const mPerPx = (z,lat) => 156543.034*Math.cos(lat*Math.PI/180)/2**z;
+map.createPane('lee').style.cssText = 'z-index:350;pointer-events:none';
+let leeQueue = Promise.resolve();
+const LeeGrid = L.GridLayer.extend({
+  createTile(c, done){
+    const cv=document.createElement('canvas'); cv.width=cv.height=128; const gen=leeGen;
+    const job=leeQueue.then(()=>new Promise(r=>setTimeout(r,0))).then(()=>gen===leeGen?leePaint(cv,c):null).then(()=>done(null,cv),e=>{ updLayerCounts(); done(e,cv); });
+    leeQueue=job.catch(()=>{}); return cv;
+  }});
+async function leePaint(cv, c){
+  if (!leeSrc.length) return;
+  const N=8, F=[], dz=Math.max(10,Math.min(12,c.z)), f=2**(dz-c.z); let any=false;
+  for (let j=0;j<=N;j++) for (let i=0;i<=N;i++){ const ll=px2ll(c.z,(c.x+i/N)*256,(c.y+j/N)*256), w=leeWind(ll[0],ll[1]); F.push(w); if (w&&w.f>0&&w.ws>=LEE_V) any=true; }
+  if (!any) return;
+  const lat=px2ll(c.z,c.x*256,(c.y+.5)*256)[0], res=mPerPx(dz,lat), pad=Math.ceil(LEE_D/res)+4, W=256*f, X=c.x*W, Y=c.y*W;
+  /* nur dort Gelände nachladen, wo der Wind herkommt (plus Rand für die Hangkante) */
+  const e=Math.ceil(250/res)+4, pl=F.some(w=>w.ux<.3)?pad:e, pr=F.some(w=>w.ux>-.3)?pad:e, pt=F.some(w=>w.uy<.3)?pad:e, pb=F.some(w=>w.uy>-.3)?pad:e;
+  const dem=await demMosaic(dz,X-pl,Y-pt,X+W+pr,Y+W+pb), n=128, step=W/n, tmp=[0,0,0,0];
+  const out=leeRaster(dem,pl,pt,step,n,res,(i,j)=>{
+    const gx=Math.max(0,Math.min(N-1e-6,(i+.5)/n*N)), gy=Math.max(0,Math.min(N-1e-6,(j+.5)/n*N)), a=gx|0, b=gy|0, tx=gx-a, ty=gy-b;
+    const p=F[b*(N+1)+a], q=F[b*(N+1)+a+1], r=F[(b+1)*(N+1)+a], s=F[(b+1)*(N+1)+a+1], k1=(1-tx)*(1-ty), k2=tx*(1-ty), k3=(1-tx)*ty, k4=tx*ty;
+    const ux=p.ux*k1+q.ux*k2+r.ux*k3+s.ux*k4, uy=p.uy*k1+q.uy*k2+r.uy*k3+s.uy*k4, l=Math.hypot(ux,uy)||1;
+    tmp[0]=ux/l; tmp[1]=uy/l; tmp[2]=p.ws*k1+q.ws*k2+r.ws*k3+s.ws*k4; tmp[3]=p.f*k1+q.f*k2+r.f*k3+s.f*k4; return tmp; });
+  const g=cv.getContext('2d'), im=g.createImageData(n,n), d=im.data, C1=[255,63,180], C2=[176,16,120];
+  for (let i=0,k=0;i<n*n;i++,k+=4){ const a1=out[i*2]*.34*(1-out[i*2+1]), a2=out[i*2+1]*.60, A=a1+a2; if (A<=.004) continue;
+    for (let m=0;m<3;m++) d[k+m]=(C1[m]*a1+C2[m]*a2)/A; d[k+3]=A*255; }
+  g.putImageData(im,0,0);
+}
+const leeGrid = new LeeGrid({pane:'lee', maxNativeZoom:12, maxZoom:19, minZoom:7, updateWhenZooming:false, keepBuffer:1,
+  attribution:'Lee: Gelände <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a> (DGM Österreich, EU-DEM/Copernicus, SRTM/USGS)'});
+function drawLeeAreas(){
+  leeLayer.eachLayer(l=>{ if (l!==leeGrid) leeLayer.removeLayer(l); });
+  const key=wx?curDay()+'|'+$('win').value+'|'+sites.length:'';
+  if (wx!==leeWx || key!==leeKey){ leeWx=wx; leeKey=key; leeGen++; demErr=0; leeSrc=leeSources(); if (leeLayer.hasLayer(leeGrid)&&map.hasLayer(leeGrid)) leeGrid.redraw(); }
+  if (!leeLayer.hasLayer(leeGrid)) leeLayer.addLayer(leeGrid);
+}
+function leeText(){
+  if (!wx || !leeSrc.length) return '';
+  if (demErr && !demOk) return 'Gelände nicht geladen';
+  if (Math.max(...leeSrc.map(p=>p.ws))<LEE_V) return 'kein Wind ≥ '+LEE_V+' km/h';
+  const u=leeSrc.reduce((s,p)=>s+p.u*p.ws,0), v=leeSrc.reduce((s,p)=>s+p.v*p.ws,0), m=leeSrc.reduce((s,p)=>s+p.ws,0)/leeSrc.length;
+  return 'Ø '+Math.round(m)+' km/h aus '+dir16((Math.atan2(u,v)*180/Math.PI+360)%360);
+}
+/* Antippen der Karte: Lee an dieser Stelle erklären */
+async function leeInfo(ll){
+  const w=leeWind(ll.lat,ll.lng); if (!w || w.f<=0 || w.ws<LEE_V) return;
+  const z=12, n=256*2**z, x=(ll.lng+180)/360*n, y=(1-Math.asinh(Math.tan(ll.lat*Math.PI/180))/Math.PI)/2*n, res=mPerPx(z,ll.lat), p=Math.ceil(LEE_D/res)+4, x0=Math.floor(x)-p, y0=Math.floor(y)-p;
+  let dem; try{ dem=await demMosaic(z,x0,y0,x0+2*p+1,y0+2*p+1); }catch(e){ return; }
+  const r=leeCell(dem,x-x0,y-y0,w.ux,w.uy,leeSteps(res),res), core=r>=LEE_CORE; if (r*leeK(w.ws)<1) return;
+  L.popup({maxWidth:250}).setLatLng(ll).setContent(`<div class="pp"><h4 style="color:${core?'#ff7fd0':'#ffb3e2'}">${core?'Lee-Kernzone':'Lee-Auslauf'}</h4><div class="meta">Der Kamm liegt ${Math.round(LR.h/10)*10} m höher und ${(LR.d/1000).toFixed(1).replace('.',',')} km gegen den Wind.<br>Wind auf Kammhöhe: ${Math.round(w.ws)} km/h aus ${dir16(w.wd)} (${esc($('win').value)} Uhr).</div><div class="info">${core?'Näher als 3 Kammhöhen: Abwind und Rotor möglich.':'Turbulenz kann nach der DHV-Faustformel bei diesem Wind bis '+(LR.h*leeK(w.ws)/1000).toFixed(1).replace('.',',')+' km hinter den Kamm reichen.'} Schätzung aus Modellwind und Gelände.</div></div>`).openOn(map);
 }
 function drawHazards(s){
   (s.haz||[]).forEach(h=>{
@@ -1141,9 +1276,9 @@ function drawTherm(s, i){
 }
 
 function updLayerCounts(){
-  const n = { therm: thermLayer.getLayers().length/3, lee: leeLayer.getLayers().length, land: landLyr.getLayers().length, corr: corrLayer.getLayers().length };
+  const n = { therm: thermLayer.getLayers().length/3, land: landLyr.getLayers().length, corr: corrLayer.getLayers().length };
   const txt = { therm: !wx ? '' : n.therm ? Math.round(n.therm)+(Math.round(n.therm)===1?' Bereich':' Bereiche') : 'am gewählten Tag keine nutzbare',
-                lee: !wx ? '' : n.lee ? n.lee+(n.lee===1?' Zone':' Zonen') : 'kein Wind ≥ 8 km/h' };
+                lee: leeText() };
   document.querySelectorAll('.lyr em[data-cnt]').forEach(e=>{ e.textContent = txt[e.dataset.cnt]||''; });
 }
 /* ---------- Startplatz-Diagramm (Stunden × Höhen) ---------- */
@@ -1315,7 +1450,7 @@ function renderDays(){
 function render(){ renderMain(); refreshDetail(); }
 function renderMain(){
   Object.values(markers).forEach(m=>map.removeLayer(m));
-  landLayer.clearLayers(); corrLayer.clearLayers(); voltLayer.clearLayers(); leeLayer.clearLayers(); packLayer.clearLayers(); landLyr.clearLayers(); thermLayer.clearLayers();
+  landLayer.clearLayers(); corrLayer.clearLayers(); voltLayer.clearLayers(); drawLeeAreas(); packLayer.clearLayers(); landLyr.clearLayers(); thermLayer.clearLayers();
   const doneLee = [];
   LANDINGS.forEach(ld=>{ const i = sites.findIndex(x=>ld.sites.includes(x.id)); if (i<0) return; drawLanding(ld); if (!landClosed(ld, curDay())){ drawVolte(ld,i); drawPack(ld); } });
   for (const k in markers) delete markers[k];
@@ -1325,7 +1460,7 @@ function renderMain(){
     m.on('click', ()=>showDetail(s.id));
     markers[s.id] = m;
     m.bindTooltip(`${s.alt} m`, {permanent:true, direction:'bottom', offset:[0,14], className:'altlbl'});
-    if (!doneLee.some(p=>km(p[0],p[1],s.lat,s.lon)<2)){ doneLee.push([s.lat,s.lon]); drawLee(s,i); if (wx) drawTherm(s,i); }
+    if (!doneLee.some(p=>km(p[0],p[1],s.lat,s.lon)<2)){ doneLee.push([s.lat,s.lon]); if (wx) drawTherm(s,i); }
     drawHazards(s);
     if (s.lic!=='B') launchesOf(s).forEach(l=>{
       const st = wx ? rateDay(s,i,dayIdx,l.set).st : 'o';
@@ -1467,7 +1602,7 @@ let addMode = false;
 $('addMode').addEventListener('click', ()=>{ addMode=true; dlg.close(); $('status').textContent='Klicke in die Karte, wo der neue Startplatz liegt …'; });
 map.on('click', e=>{
   if (packMode){ packs[packMode]=[e.latlng.lat,e.latlng.lng]; LS.set('packs',packs); packMode=null; $('status').textContent=''; render(); return; }
-  if (!addMode) return; addMode=false;
+  if (!addMode){ if (lay.lee && wx && !(e.originalEvent.target.closest && e.originalEvent.target.closest('.leaflet-interactive'))) leeInfo(e.latlng); return; } addMode=false;
   const name = prompt('Name des Startplatzes:'); if (!name) { $('status').textContent=''; return; }
   const alt = +prompt('Starthöhe in m:', '1400') || 1400;
   const d = (prompt('Startrichtungen (z. B. N,NW):','N')||'N').toUpperCase().split(/[ ,;\/]+/).map(x=>DIRN.indexOf(x.replace('E','O'))).filter(k=>k>=0).map(k=>k*45);

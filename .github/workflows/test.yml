@@ -1,0 +1,32 @@
+name: Test
+on:
+  push:
+    branches: [test-lee]
+permissions:
+  contents: write
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd /tmp && npm i playwright-core >/dev/null 2>&1; cd -
+          (cd www && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          sleep 2; NODE_PATH=/tmp/node_modules node test/map.js 2>&1 | tee log.txt; mkdir -p out; mv log.txt out/
+      - run: |
+          git config user.name test; git config user.email test@users.noreply.github.com
+          git checkout --orphan test-out; git rm -rfq --cached . ; git add -f out; git commit -qm out; git push -fq origin test-out
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npx cap sync android
+      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        working-directory: android
+        env: { BUILD_NUMBER: 2 }
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-alt, path: android/app/build/outputs/apk/debug/app-debug.apk }

@@ -53,6 +53,7 @@ main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,3
 .tile li{font-size:12.5px;padding:3px 9px;border-radius:999px;background:#0b1433;border:1px solid var(--line);color:var(--ink)}
 .t1 .ic{background:#12404a}.t2 .ic{background:#3d3412}
 </style>
+<section id="upd" role="status" aria-live="polite" hidden></section>
 <main>
   <a class="tile t1" href="flugcheck.html">
     <span class="ic"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 32 L14 18 L20 25 L27 13 L36 30 Z" fill="#26325e"/><circle cx="27" cy="11" r="5" fill="none" stroke="#4fc1c6" stroke-width="3"/><path d="M27 16 L27 22" stroke="#4fc1c6" stroke-width="3" stroke-linecap="round"/><path d="M6 10 h10 M4 15 h8" stroke="#eef1fb" stroke-width="2.4" stroke-linecap="round"/></svg></span>
@@ -74,10 +75,20 @@ dialog{background:var(--navy);color:var(--ink);border:1px solid var(--line);bord
 dialog::backdrop{background:rgba(3,6,20,.6)}
 dialog h2{font:800 22px "Red Hat Display";margin:0 0 10px}
 dialog a{color:var(--acc)}
+.vers{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12.5px;color:var(--mute)}
+.vers button{font:500 12.5px "Red Hat Text",sans-serif;background:none;border:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px;cursor:pointer}
+.vers button:disabled{opacity:.5}
+#upd{margin:0 16px 14px;max-width:948px;background:#12404a;border:1px solid var(--acc);border-radius:14px;padding:14px 16px}
+#upd[hidden]{display:none}#upd b{font:800 17px "Red Hat Display",sans-serif}#upd p{margin:4px 0 0;font-size:14px;line-height:1.45}
+#upd .ua{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#upd .ua:empty{display:none}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--mute)}
+.ub{height:8px;border-radius:4px;background:#0b1433;overflow:hidden;margin-top:12px}.ub i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s linear}
+@media (min-width:980px){#upd{width:948px;margin-inline:auto}}
 </style>
 <footer>
   <p>Prognosen und Vario ersetzen weder die Beurteilung am Startplatz noch ein zugelassenes Fluginstrument.</p>
   <button class="btn" id="installBtn" hidden>App installieren</button>
+  <div class="vers"><span id="ver"></span><button type="button" id="updBtn">Nach Updates suchen</button></div>
 </footer>
 
 <script>
@@ -97,5 +108,6 @@ dialog a{color:var(--acc)}
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
+<script src="update.js"></script>
 </body>
 </html>

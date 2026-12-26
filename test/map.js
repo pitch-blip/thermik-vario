@@ -1,0 +1,20 @@
+const {chromium}=require('playwright-core');const fs=require('fs');
+(async()=>{fs.mkdirSync('out',{recursive:true});
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
+const force=async(p,dir,ws)=>p.route('**/api.open-meteo.com/**',async r=>{const x=await r.fetch();let j=await x.json();const l=Array.isArray(j)?j:[j];if(dir!=null)for(const o of l){for(const k in o.hourly){if(/^wind_direction/.test(k))o.hourly[k]=o.hourly[k].map(()=>dir);if(/^wind_speed/.test(k))o.hourly[k]=o.hourly[k].map(()=>ws);}}r.fulfill({response:x,json:j});});
+const run=async(name,dir,ws,vp,zooms)=>{const p=await b.newPage({viewport:vp,deviceScaleFactor:1.5});let dem=0,demB=0,bad=[];
+ p.on('response',async r=>{if(r.url().includes('elevation-tiles')){dem++;if(r.status()!==200)bad.push(r.status());try{demB+=(await r.body()).length}catch(e){}}});
+ p.on('pageerror',e=>console.log(name,'PAGEERROR',e.message));p.on('console',m=>{if(m.type()==='error')console.log(name,'CONSOLE',m.text())});
+ await force(p,dir,ws);await p.goto('http://localhost:8000/flugcheck.html');await p.waitForTimeout(12000);
+ await p.evaluate(()=>{const d=document.querySelector('details.lyr');if(d)d.open=false});
+ await p.screenshot({path:`out/${name}-z9.png`});
+ console.log(name,'DEM-Kacheln',dem,(demB/1e6).toFixed(1)+' MB',bad.length?'Fehler '+bad:'','| Menü:',await p.evaluate(()=>document.querySelector('em[data-cnt=lee]').textContent));
+ let k=9;for(const [x,y,n] of zooms){for(let i=0;i<n;i++){await p.mouse.move(x,y);await p.mouse.wheel(0,-120);await p.waitForTimeout(900);k++;}await p.waitForTimeout(6000);await p.screenshot({path:`out/${name}-z${k}.png`});}
+ console.log(name,'gesamt DEM',dem,(demB/1e6).toFixed(1)+' MB');
+ return p;};
+let p=await run('real',null,0,{width:412,height:800},[]);await p.close();
+p=await run('sw25',225,25,{width:900,height:800},[[380,480,2],[380,480,1],[380,480,1]]);
+await p.mouse.click(450,300);await p.waitForTimeout(2500);await p.screenshot({path:'out/sw25-klick.png'});await p.close();
+p=await run('nw12',315,12,{width:900,height:800},[[380,480,2],[380,480,1]]);await p.close();
+p=await run('w5',270,5,{width:412,height:800},[]);await p.close();
+await b.close();})().catch(e=>{console.log(e);process.exit(1)});
