@@ -1,0 +1,29 @@
+1 Build 16 installieren: amed Install
+Success ('1', '0.3.0')
+2 darüber Testfassung Build 2: Performing Streamed Install
+Success ('2', '0.4.2')
+3 Startmenü: Version 0.4.2 | Neue Version 0.4.17 verfügbar
+
+Leegebiete als Geländeflächen, Updates direkt in der App, weniger Wetter-Abrufe · 4,0 MB. Deine Einstellungen bleiben erhalten.
+
+Aktualisieren
+Später
+4 Aktualisieren: ok
+   Einmalige Freigabe nötig
+
+Android fragt, ob ChiemgauGlider Apps installieren darf. Auf der nächsten Seite „Aus dieser Quelle zulassen“ einschalten und zurückgehen.
+
+Weiter
+Abbrechen
+5 Weiter: ok
+  Schalter: True
+6 Installationsdialog: ['ChiemgauGlider', 'Do you want to update this app?', 'Cancel', 'Update']
+  bestätigt: True
+7 installiert: ('17', '0.4.17')
+8 neue App: Version 0.4.17 | Einstellungen: bleibt | Angebot: True
+9 Nach Updates suchen: Alles aktuell
+
+Version 0.4.17 ist die neueste.
+
+OK
+10 Flugcheck: Prognose geladen 09:28 Uhr · Open-Meteo · ICON-D2 (2,1 km, bis 48 h) → ICON-EU (6,5 km, bis 5 Tage), DWD | Lee: Ø 10 km/h aus WNW | Lee-Kacheln: 6
