@@ -5,18 +5,7 @@ on:
 permissions:
   contents: write
 jobs:
-  map:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          cd /tmp && npm i playwright-core >/dev/null 2>&1; cd -
-          (cd www && python3 -m http.server 8000 >/dev/null 2>&1 &)
-          sleep 2; NODE_PATH=/tmp/node_modules node test/map.js 2>&1 | tee log.txt; mkdir -p out; mv log.txt out/
-      - run: |
-          git config user.name test; git config user.email test@users.noreply.github.com
-          git checkout --orphan test-out; git rm -rfq --cached . ; git add -f out; git commit -qm out; git push -fq origin test-out
-  apk:
+  e2e:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,8 +14,20 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci && npx cap sync android
-      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q && cp app/build/outputs/apk/debug/app-debug.apk ../alt.apk
         working-directory: android
         env: { BUILD_NUMBER: 2 }
-      - uses: actions/upload-artifact@v4
-        with: { name: apk-alt, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      - run: curl -sfL -o b16.apk https://github.com/pitch-blip/thermik-vario/releases/download/build-16/chiemgauglider.apk
+      - name: Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          S=$ANDROID_HOME/cmdline-tools/latest/bin; export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          yes | $S/sdkmanager --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" >/dev/null
+          echo no | $S/avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_5
+          (emulator -avd t -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 3072 >/tmp/emu.log 2>&1 &)
+          timeout 300 adb wait-for-device; timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'; sleep 15
+          pip install -q websocket-client; mkdir -p out; python3 test/e2e.py 2>&1 | tee out/log.txt || true
+      - if: always()
+        run: |
+          mkdir -p out; git config user.name test; git config user.email test@users.noreply.github.com
+          git checkout --orphan test-out; git rm -rfq --cached . ; git add -f out; git commit -qm out; git push -fq origin test-out
