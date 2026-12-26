@@ -263,6 +263,7 @@ dialog::backdrop{background:rgba(3,6,20,.6)}
       <button class="btn" value="cancel">Abbrechen</button>
       <button class="btn" type="button" id="resetSites">Startplatz-Änderungen zurücksetzen</button>
     </div>
+    <p class="hint">Leegebiete: berechnet aus dem Höhenmodell <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen; © offene Daten Österreichs – Digitales Geländemodell; EU-DEM, erstellt mit Copernicus-Daten und -Informationen, finanziert durch die Europäische Union; SRTM, U.S. Geological Survey) und dem Modellwind. Reichweite nach <a href="https://www.dhv.de/media/jahre/2024/07_wetter/Wetterwissen/DHVmagazin_Artikel/Thermik/10_2015_190_thermik_teil_6.pdf" target="_blank" rel="noopener">DHV-Magazin 190</a>: Kernzone 3 × Kammhöhe, Auslauf Kammhöhe × Windgeschwindigkeit (mph), höchstens 5 km.</p>
     <h2 style="margin-top:22px">Weitere Startplätze</h2>
     <p class="hint">Lädt Startplätze aus der offenen Datenbank paragliding.earth (CC BY-SA) rund um den aktuellen Kartenausschnitt. Diese erscheinen als „ungeprüft“ – Zulassung und Lizenzauflagen immer im DHV-Verzeichnis bzw. beim Geländehalter prüfen.</p>
     <div class="row">
@@ -1055,13 +1056,13 @@ function leeCell(dem, cx, cy, ux, uy, steps, res){
   for (const [c,s] of LEE_FAN){ const r=leeRay(dem,cx,cy,ux*c-uy*s,ux*s+uy*c,steps,res); sum+=r; if (r>m){ m=r; h=LR.h; d=LR.d; } }
   LR.r=sum/3; LR.h=h; LR.d=d; return LR.r;
 }
-/* Ergebnis: Float32Array n×n×2 (Auslauf 0..1, Kernzone 0..1). wind(i,j) → [ux,uy,km/h,Gewicht] */
+/* Ergebnis: Float32Array n×n×2 (Auslauf 0..1, zum Rand hin schwächer; Kernzone 0..1). wind(i,j) → [ux,uy,km/h,Gewicht] */
 function leeRaster(dem, x0, y0, step, n, res, wind){
   const steps=leeSteps(res), m=n+2, A=new Float32Array(m*m), B=new Float32Array(m*m);
   for (let j=0;j<m;j++) for (let i=0;i<m;i++){
     const w=wind(i-1,j-1); if (!w || w[3]<=0 || w[2]<LEE_V) continue;
     const r=leeCell(dem, x0+(i-.5)*step, y0+(j-.5)*step, w[0], w[1], steps, res), f=w[3]*smooth01(w[2],LEE_V,LEE_V+2);
-    A[j*m+i]=f*smooth01(r*leeK(w[2]),.9,1.1); B[j*m+i]=f*smooth01(r,LEE_CORE*.9,LEE_CORE*1.1);
+    const k=r*leeK(w[2]); A[j*m+i]=f*smooth01(k,.9,1.1)*(.45+.55*smooth01(k,1,4)); B[j*m+i]=f*smooth01(r,LEE_CORE*.9,LEE_CORE*1.1);
   }
   const out=new Float32Array(n*n*2), K=[1,2,1,2,4,2,1,2,1];
   for (let j=0;j<n;j++) for (let i=0;i<n;i++){ let p=0,q=0,k=0;
@@ -1141,12 +1142,12 @@ async function leePaint(cv, c){
     const ux=p.ux*k1+q.ux*k2+r.ux*k3+s.ux*k4, uy=p.uy*k1+q.uy*k2+r.uy*k3+s.uy*k4, l=Math.hypot(ux,uy)||1;
     tmp[0]=ux/l; tmp[1]=uy/l; tmp[2]=p.ws*k1+q.ws*k2+r.ws*k3+s.ws*k4; tmp[3]=p.f*k1+q.f*k2+r.f*k3+s.f*k4; return tmp; });
   const g=cv.getContext('2d'), im=g.createImageData(n,n), d=im.data, C1=[255,63,180], C2=[176,16,120];
-  for (let i=0,k=0;i<n*n;i++,k+=4){ const a1=out[i*2]*.34*(1-out[i*2+1]), a2=out[i*2+1]*.60, A=a1+a2; if (A<=.004) continue;
+  for (let i=0,k=0;i<n*n;i++,k+=4){ const a1=out[i*2]*.26*(1-out[i*2+1]), a2=out[i*2+1]*.58, A=a1+a2; if (A<=.004) continue;
     for (let m=0;m<3;m++) d[k+m]=(C1[m]*a1+C2[m]*a2)/A; d[k+3]=A*255; }
   g.putImageData(im,0,0);
 }
 const leeGrid = new LeeGrid({pane:'lee', maxNativeZoom:12, maxZoom:19, minZoom:7, updateWhenZooming:false, keepBuffer:1,
-  attribution:'Lee: Gelände <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a> (DGM Österreich, EU-DEM/Copernicus, SRTM/USGS)'});
+  attribution:'Gelände: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a>'});
 function drawLeeAreas(){
   leeLayer.eachLayer(l=>{ if (l!==leeGrid) leeLayer.removeLayer(l); });
   const key=wx?curDay()+'|'+$('win').value+'|'+sites.length:'';
