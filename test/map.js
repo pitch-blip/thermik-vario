@@ -16,7 +16,7 @@ const run=async(name,dir,ws,vp,zooms)=>{const p=await b.newPage({viewport:vp,dev
  return p;};
 let p=await run('real',null,0,{width:412,height:800},[]);await p.close();
 p=await run('sw25',225,25,{width:900,height:800},[[640,460,2],[640,460,1],[640,460,1]]);
-await p.mouse.click(660,330);await p.waitForTimeout(2500);await p.screenshot({path:'out/sw25-klick.png'});await p.close();
+await p.mouse.click(533,325);await p.waitForTimeout(2500);await p.screenshot({path:'out/sw25-klick.png'});await p.close();
 p=await run('nw12',315,12,{width:900,height:800},[[640,460,2],[640,460,1]]);await p.close();
 p=await run('w5',270,5,{width:412,height:800},[]);await p.close();
 /* Zwischenspeicher: 3× öffnen + 2× Aktualisieren → nur 1 Abruf (4 Pakete) */
